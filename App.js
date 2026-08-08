@@ -9,6 +9,7 @@ import DashboardScreen from './src/screens/DashboardScreen';
 import CoursesScreen from './src/screens/CoursesScreen';
 import CourseDetailsScreen from './src/screens/CourseDetailsScreen';
 import AssignmentsScreen from './src/screens/AssignmentsScreen';
+import AssignmentDetailsScreen from './src/screens/AssignmentDetailsScreen';
 
 const Stack = createStackNavigator();
 
@@ -82,6 +83,20 @@ export default function App() {
           component={AssignmentsScreen}
           options={({ navigation }) => ({
               title: "Assignments",
+
+              headerLeft: () => (
+                  <HamburgerMenu navigation={navigation} />
+              ),
+
+              headerTitleAlign: "center"
+          })}
+        />
+
+        <Stack.Screen
+          name="AssignmentDetails"
+          component={AssignmentDetailsScreen}
+          options={({ navigation }) => ({
+              title: "Assignment Details",
 
               headerLeft: () => (
                   <HamburgerMenu navigation={navigation} />

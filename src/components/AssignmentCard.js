@@ -3,7 +3,8 @@ import React from 'react';
 import {
     View,
     Text,
-    StyleSheet
+    StyleSheet,
+    TouchableOpacity
 } from 'react-native';
 
 import { Colors } from '../styles/colors';
@@ -13,12 +14,13 @@ export default function AssignmentCard({
     title,
     course,
     dueDate,
-    completed
+    completed,
+    onPress
 }) {
 
     return (
 
-        <View style={styles.card}>
+        <TouchableOpacity style={styles.card} onPress={onPress}>
 
             <Text style={styles.title}>
                 {title}
@@ -39,7 +41,7 @@ export default function AssignmentCard({
                 {completed ? "Completed ✓" : "Pending"}
             </Text>
 
-        </View>
+        </TouchableOpacity>
 
     );
 
