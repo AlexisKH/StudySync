@@ -54,43 +54,12 @@ export default function DashboardScreen({ route, navigation }) {
                 dueDate="Monday"
                 completed={false}
             />
-
-            <Text
-                style={{
-                    marginTop:25,
-                    fontSize:20
-                }}
-            >
-                Study Progress
-            </Text>
-
-
-            <ProgressBar
-                progress={0.75}
-                width={null}
-                height={12}
-                color={Colors.primary}
-                style={{
-                    marginTop:10
-                }}
-            />
-
-
-            <Text>
-                75% Complete
-            </Text>
-
-
         </View>
-
     );
-
 }
 
 const styles = StyleSheet.create({
-
     sectionTitle: {
-
         fontSize: 20,
         fontWeight: 'bold',
         color: Colors.secondary,
@@ -98,5 +67,4 @@ const styles = StyleSheet.create({
         marginBottom: 10
 
     }
-
 });

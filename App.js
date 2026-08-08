@@ -1,7 +1,9 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
+import { Provider } from 'react-redux';
 
+import store from './src/redux/store';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import HamburgerMenu from './src/components/HamburgerMenu';
@@ -16,100 +18,100 @@ const Stack = createStackNavigator();
 export default function App() {
 
   return (
+    <Provider store={store}>
+      <NavigationContainer>
 
-    <NavigationContainer>
+        <Stack.Navigator>
 
-      <Stack.Navigator>
+          <Stack.Screen
+            name="Login"
+            component={LoginScreen}
+          />
 
-        <Stack.Screen
-          name="Login"
-          component={LoginScreen}
-        />
+          <Stack.Screen
+            name="Register"
+            component={RegisterScreen}
+          />
 
-        <Stack.Screen
-          name="Register"
-          component={RegisterScreen}
-        />
+          <Stack.Screen
+            name="Dashboard"
+            component={DashboardScreen}
+            options={({ navigation }) => ({
+                title: "Dashboard",
 
-        <Stack.Screen
-          name="Dashboard"
-          component={DashboardScreen}
-          options={({ navigation }) => ({
-              title: "Dashboard",
-
-              headerLeft: () => (
-                <HamburgerMenu navigation={navigation} />
-              ),
-              headerTitleAlign: 'center',
-              
-              headerTitleStyle: {
-                marginLeft: -20
-              },
-
-              headerBackVisible: false,
-          })}
-        />
-
-        <Stack.Screen
-          name="Courses"
-          component={CoursesScreen}
-          options={({ navigation }) => ({
-              title: "Courses",
-
-              headerLeft: () => (
+                headerLeft: () => (
                   <HamburgerMenu navigation={navigation} />
-              ),
+                ),
+                headerTitleAlign: 'center',
+                
+                headerTitleStyle: {
+                  marginLeft: -20
+                },
 
-              headerTitleAlign: "center"
-          })}
-        />
+                headerBackVisible: false,
+            })}
+          />
 
-        <Stack.Screen
-          name="CourseDetails"
-          component={CourseDetailsScreen}
-          options={({ navigation }) => ({
-              title: "Course Details",
+          <Stack.Screen
+            name="Courses"
+            component={CoursesScreen}
+            options={({ navigation }) => ({
+                title: "Courses",
 
-              headerLeft: () => (
-                  <HamburgerMenu navigation={navigation} />
-              ),
+                headerLeft: () => (
+                    <HamburgerMenu navigation={navigation} />
+                ),
 
-              headerTitleAlign: "center"
-          })}
-        />
+                headerTitleAlign: "center"
+            })}
+          />
 
-        <Stack.Screen
-          name="Assignments"
-          component={AssignmentsScreen}
-          options={({ navigation }) => ({
-              title: "Assignments",
+          <Stack.Screen
+            name="CourseDetails"
+            component={CourseDetailsScreen}
+            options={({ navigation }) => ({
+                title: "Course Details",
 
-              headerLeft: () => (
-                  <HamburgerMenu navigation={navigation} />
-              ),
+                headerLeft: () => (
+                    <HamburgerMenu navigation={navigation} />
+                ),
 
-              headerTitleAlign: "center"
-          })}
-        />
+                headerTitleAlign: "center"
+            })}
+          />
 
-        <Stack.Screen
-          name="AssignmentDetails"
-          component={AssignmentDetailsScreen}
-          options={({ navigation }) => ({
-              title: "Assignment Details",
+          <Stack.Screen
+            name="Assignments"
+            component={AssignmentsScreen}
+            options={({ navigation }) => ({
+                title: "Assignments",
 
-              headerLeft: () => (
-                  <HamburgerMenu navigation={navigation} />
-              ),
+                headerLeft: () => (
+                    <HamburgerMenu navigation={navigation} />
+                ),
 
-              headerTitleAlign: "center"
-          })}
-        />
+                headerTitleAlign: "center"
+            })}
+          />
 
-      </Stack.Navigator>
+          <Stack.Screen
+            name="AssignmentDetails"
+            component={AssignmentDetailsScreen}
+            options={({ navigation }) => ({
+                title: "Assignment Details",
 
-    </NavigationContainer>
+                headerLeft: () => (
+                    <HamburgerMenu navigation={navigation} />
+                ),
 
+                headerTitleAlign: "center"
+            })}
+          />
+
+        </Stack.Navigator>
+
+      </NavigationContainer>
+    </Provider>
   );
 
 }

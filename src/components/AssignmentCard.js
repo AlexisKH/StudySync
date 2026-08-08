@@ -15,7 +15,8 @@ export default function AssignmentCard({
     course,
     dueDate,
     completed,
-    onPress
+    onPress,
+    onDelete
 }) {
 
     return (
@@ -40,6 +41,15 @@ export default function AssignmentCard({
             <Text style={styles.status}>
                 {completed ? "Completed ✓" : "Pending"}
             </Text>
+
+            <TouchableOpacity
+                style={styles.deleteButton}
+                onPress={onDelete}
+            >
+                <Text style={styles.deleteText}>
+                    Delete
+                </Text>
+            </TouchableOpacity>
 
         </TouchableOpacity>
 
@@ -81,6 +91,20 @@ const styles = StyleSheet.create({
         marginTop:8,
         color:Colors.primary,
         fontWeight:'bold'
+    },
+
+    deleteButton: {
+        marginTop: 12,
+        paddingVertical: 8,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: Colors.primary,
+        borderRadius: 8
+    },
+
+    deleteText: {
+        color: Colors.primary,
+        fontWeight: 'bold'
     }
 
 });

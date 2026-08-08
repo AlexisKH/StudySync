@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-
+import { useSelector, useDispatch } from 'react-redux';
 import {
     View,
     Text,
@@ -12,36 +12,18 @@ import {
 } from 'react-native';
 
 import AssignmentCard from '../components/AssignmentCard';
-
+import assignmentReducer from '../redux/reducers/assignmentReducers';
+import { addAssignment, removeAssignment } from '../redux/actions/assignmentActions';
 import { Colors } from '../styles/colors';
 
 
-const assignments = [
-    {
-        id: '1',
-        title: 'StudySync Project',
-        course: 'COMP213',
-        dueDate: 'Friday',
-        completed: false
-    },
-    {
-        id: '2',
-        title: 'Database Assignment',
-        course: 'COMP228',
-        dueDate: 'Monday',
-        completed: false
-    },
-    {
-        id: '3',
-        title: 'Web Development Project',
-        course: 'COMP214',
-        dueDate: 'Next Friday',
-        completed: false
-    }
-];
-
-
 export default function AssignmentsScreen({ navigation }) {
+    const assignments = useSelector(
+        state => state.assignments.assignments
+    );
+
+    const dispatch = useDispatch();
+
     const [modalVisible, setModalVisible] = useState(false);
 
     const [assignmentTitle, setAssignmentTitle] = useState('');
@@ -62,6 +44,29 @@ export default function AssignmentsScreen({ navigation }) {
                 dueDate: item.dueDate,
                 completed: item.completed
             })}
+
+            onDelete={() => {
+                Alert.alert(
+                    "Delete Assignment",
+                    `Are you sure you want to delete "${item.title}"?`,
+
+                    [
+                        {
+                            text: "Cancel",
+                            style: "cancel"
+                        },
+
+                        {
+                            text: "Delete",
+                            style: "destructive",
+
+                            onPress: () => {
+                                dispatch(removeAssignment(item.id));
+                            }
+                        }
+                    ]
+                );
+            }}
         />
 
     );
@@ -87,6 +92,18 @@ export default function AssignmentsScreen({ navigation }) {
                 renderItem={renderAssignment}
                 keyExtractor={(item) => item.id}
                 showsVerticalScrollIndicator={false}
+
+                ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                        <Text style={styles.emptyTitle}>
+                            No Assignments Yet
+                        </Text>
+
+                        <Text style={styles.emptyMessage}>
+                            Add an assignment to get started!
+                        </Text>
+                    </View>
+                }
             />
 
             <Modal
@@ -147,10 +164,27 @@ export default function AssignmentsScreen({ navigation }) {
                                     return;
                                 }
 
+
+                                dispatch(addAssignment({
+
+                                    id: Date.now().toString(),
+
+                                    title: assignmentTitle,
+
+                                    course: assignmentCourse,
+
+                                    dueDate: assignmentDueDate,
+
+                                    completed: false
+
+                                }));
+
+
                                 Alert.alert(
                                     "Assignment Added",
                                     `${assignmentTitle} has been added.`
                                 );
+
 
                                 setAssignmentTitle('');
                                 setAssignmentCourse('');
@@ -254,6 +288,25 @@ const styles = StyleSheet.create({
         marginTop: 15,
         color: Colors.secondary,
         fontSize: 16
-    }
+    },
+
+    emptyContainer: {
+        alignItems: 'center',
+        marginTop: 50,
+        padding: 20
+    },
+
+    emptyTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: Colors.secondary,
+        marginBottom: 8
+    },
+
+    emptyMessage: {
+        fontSize: 16,
+        color: Colors.text,
+        textAlign: 'center'
+    },
 
 });
