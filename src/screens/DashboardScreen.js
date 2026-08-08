@@ -1,5 +1,6 @@
 import React from 'react';
 
+
 import {
     View,
     Text,
@@ -7,15 +8,13 @@ import {
 } from 'react-native';
 
 import ProgressBar from 'react-native-progress/Bar';
-
 import AssignmentCard from '../components/AssignmentCard';
-import CourseCard from '../components/CourseCard';
 
 import globalStyles from '../styles/globalStyles';
 import { Colors } from '../styles/colors';
 
 
-export default function DashboardScreen({ route }) {
+export default function DashboardScreen({ route, navigation }) {
 
     const username = route.params?.username || "Student";
 
@@ -23,7 +22,7 @@ export default function DashboardScreen({ route }) {
     return (
 
         <View style={globalStyles.container}>
-
+            
 
             <Text
                 style={{
@@ -34,26 +33,6 @@ export default function DashboardScreen({ route }) {
             >
                 Welcome, {username}
             </Text>
-
-
-            <Text style={styles.sectionTitle}>
-                My Courses
-            </Text>
-
-
-            <CourseCard
-                code="COMP213"
-                courseName="Mobile App Development"
-                instructor="Professor Smith"
-            />
-
-
-            <CourseCard
-                code="COMP228"
-                courseName="Database Systems"
-                instructor="Professor Brown"
-            />
-
 
 
             <Text style={styles.sectionTitle}>
