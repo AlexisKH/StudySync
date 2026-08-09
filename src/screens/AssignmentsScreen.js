@@ -8,8 +8,10 @@ import {
     Modal,
     TextInput,
     TouchableOpacity,
-    Alert
+    Alert,
+    Platform
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 import AssignmentCard from '../components/AssignmentCard';
 import assignmentReducer from '../redux/reducers/assignmentReducers';
@@ -28,7 +30,8 @@ export default function AssignmentsScreen({ navigation }) {
 
     const [assignmentTitle, setAssignmentTitle] = useState('');
     const [assignmentCourse, setAssignmentCourse] = useState('');
-    const [assignmentDueDate, setAssignmentDueDate] = useState('');
+    const [dueDate, setDueDate] = useState(new Date());
+    const [showDatePicker, setShowDatePicker] = useState(false);
 
     const renderAssignment = ({ item }) => (
 
@@ -138,22 +141,39 @@ export default function AssignmentsScreen({ navigation }) {
                         />
 
 
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Due date"
-                            value={assignmentDueDate}
-                            onChangeText={setAssignmentDueDate}
-                        />
+                        <TouchableOpacity
+                            style={styles.dateButton}
+                            onPress={() => setShowDatePicker(true)}
+                        >
+                            <Text style={styles.dateButtonText}>
+                                Due Date: {dueDate.toLocaleDateString()}
+                            </Text>
+                        </TouchableOpacity>
 
+                        {showDatePicker && (
+                            <DateTimePicker
+                                value={dueDate}
+                                mode="date"
+                                display={Platform.OS === 'android' ? 'calendar' : 'default'}
+                                minimumDate={new Date()}
+                                onChange={(event, selectedDate) => {
+
+                                    setShowDatePicker(false);
+
+                                    if (selectedDate) {
+                                        setDueDate(selectedDate);
+                                    }
+                                }}
+                            />
+                        )}
 
                         <TouchableOpacity
                             style={styles.saveButton}
                             onPress={() => {
 
                                 if (
-                                    assignmentTitle === '' ||
-                                    assignmentCourse === '' ||
-                                    assignmentDueDate === ''
+                                    assignmentTitle.trim() === '' ||
+                                    assignmentCourse.trim() === ''
                                 ) {
 
                                     Alert.alert(
@@ -173,7 +193,7 @@ export default function AssignmentsScreen({ navigation }) {
 
                                     course: assignmentCourse,
 
-                                    dueDate: assignmentDueDate,
+                                    dueDate: dueDate.toISOString(),
 
                                     completed: false
 
@@ -188,8 +208,7 @@ export default function AssignmentsScreen({ navigation }) {
 
                                 setAssignmentTitle('');
                                 setAssignmentCourse('');
-                                setAssignmentDueDate('');
-
+                                setDueDate(new Date());
                                 setModalVisible(false);
 
                             }}
@@ -207,8 +226,8 @@ export default function AssignmentsScreen({ navigation }) {
                         </TouchableOpacity>
                     </View>
                 </View>
-            </Modal>
-        </View>
+            </Modal >
+        </View >
     );
 }
 
@@ -307,6 +326,20 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: Colors.text,
         textAlign: 'center'
+    },
+
+    dateButton: {
+        borderWidth: 1,
+        borderColor: Colors.accent,
+        borderRadius: 8,
+        padding: 12,
+        marginBottom: 12,
+        backgroundColor: Colors.card
+    },
+
+    dateButtonText: {
+        color: Colors.text,
+        fontSize: 16
     },
 
 });

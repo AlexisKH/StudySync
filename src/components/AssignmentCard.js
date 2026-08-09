@@ -34,7 +34,7 @@ export default function AssignmentCard({
 
 
             <Text style={styles.date}>
-                Due: {dueDate}
+                Due: {new Date(dueDate).toLocaleDateString()}
             </Text>
 
 
@@ -60,37 +60,37 @@ export default function AssignmentCard({
 
 const styles = StyleSheet.create({
 
-    card:{
+    card: {
         backgroundColor: Colors.card,
-        padding:15,
-        borderRadius:12,
-        marginVertical:8
+        padding: 15,
+        borderRadius: 12,
+        marginVertical: 8
     },
 
 
-    title:{
-        fontSize:18,
-        fontWeight:'bold',
-        color:Colors.secondary
+    title: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: Colors.secondary
     },
 
 
-    course:{
-        color:Colors.text,
-        marginTop:5
+    course: {
+        color: Colors.text,
+        marginTop: 5
     },
 
 
-    date:{
-        color:Colors.text,
-        marginTop:5
+    date: {
+        color: Colors.text,
+        marginTop: 5
     },
 
 
-    status:{
-        marginTop:8,
-        color:Colors.primary,
-        fontWeight:'bold'
+    status: {
+        marginTop: 8,
+        color: Colors.primary,
+        fontWeight: 'bold'
     },
 
     deleteButton: {
