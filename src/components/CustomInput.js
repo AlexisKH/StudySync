@@ -1,7 +1,9 @@
 import React from 'react';
 
 import {
+    View,
     TextInput,
+    Text,
     StyleSheet
 } from 'react-native';
 
@@ -12,18 +14,36 @@ export default function CustomInput({
     placeholder,
     value,
     onChangeText,
-    secureTextEntry
+    secureTextEntry,
+    error,
+    keyboardType,
+    autoCapitalize
 }) {
 
     return (
 
-        <TextInput
-            style={styles.input}
-            placeholder={placeholder}
-            value={value}
-            onChangeText={onChangeText}
-            secureTextEntry={secureTextEntry}
-        />
+        <View style={styles.wrapper}>
+
+            <TextInput
+                style={[
+                    styles.input,
+                    error ? styles.inputError : null
+                ]}
+                placeholder={placeholder}
+                value={value}
+                onChangeText={onChangeText}
+                secureTextEntry={secureTextEntry}
+                keyboardType={keyboardType || 'default'}
+                autoCapitalize={autoCapitalize || 'none'}
+            />
+
+            {error ? (
+                <Text style={styles.errorText}>
+                    {error}
+                </Text>
+            ) : null}
+
+        </View>
 
     );
 
@@ -31,6 +51,12 @@ export default function CustomInput({
 
 
 const styles = StyleSheet.create({
+
+    wrapper: {
+        width: '100%',
+        marginBottom: 15
+    },
+
 
     input: {
 
@@ -44,10 +70,21 @@ const styles = StyleSheet.create({
 
         padding: 15,
 
-        marginBottom: 15,
-
         fontSize: 16
 
+    },
+
+
+    inputError: {
+        borderColor: Colors.danger
+    },
+
+
+    errorText: {
+        color: Colors.danger,
+        fontSize: 13,
+        marginTop: 5,
+        marginLeft: 5
     }
 
 });

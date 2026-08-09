@@ -12,6 +12,7 @@ import CoursesScreen from './src/screens/CoursesScreen';
 import CourseDetailsScreen from './src/screens/CourseDetailsScreen';
 import AssignmentsScreen from './src/screens/AssignmentsScreen';
 import AssignmentDetailsScreen from './src/screens/AssignmentDetailsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
 
 const Stack = createStackNavigator();
 
@@ -99,6 +100,20 @@ export default function App() {
             component={AssignmentDetailsScreen}
             options={({ navigation }) => ({
                 title: "Assignment Details",
+
+                headerLeft: () => (
+                    <HamburgerMenu navigation={navigation} />
+                ),
+
+                headerTitleAlign: "center"
+            })}
+          />
+
+          <Stack.Screen
+            name="Profile"
+            component={ProfileScreen}
+            options={({ navigation }) => ({
+                title: "Profile",
 
                 headerLeft: () => (
                     <HamburgerMenu navigation={navigation} />

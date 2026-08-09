@@ -1,11 +1,13 @@
 import { createStore, combineReducers } from 'redux';
 
 import assignmentReducer from './reducers/assignmentReducers';
+import userReducer from './reducers/userReducers';
 
 
 const rootReducer = combineReducers({
 
-    assignments: assignmentReducer
+    assignments: assignmentReducer,
+    user: userReducer
 
 });
 

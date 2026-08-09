@@ -7,17 +7,69 @@ import {
     StyleSheet
 } from 'react-native';
 
+import { useDispatch } from 'react-redux';
+
 import CustomInput from '../components/CustomInput';
 import CustomButton from '../components/CustomButton';
 
 import globalStyles from '../styles/globalStyles';
 import { Colors } from '../styles/colors';
 
+import { loginSuccess } from '../redux/actions/userActions';
+
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 
 export default function LoginScreen({ navigation }) {
 
+    const dispatch = useDispatch();
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+
+    const [errors, setErrors] = useState({});
+
+
+    function validate() {
+
+        const newErrors = {};
+
+        if (!email.trim()) {
+            newErrors.email = "Email is required";
+        } else if (!EMAIL_REGEX.test(email.trim())) {
+            newErrors.email = "Please enter a valid email";
+        }
+
+        if (!password) {
+            newErrors.password = "Password is required";
+        } else if (password.length < 6) {
+            newErrors.password = "Password must be at least 6 characters";
+        }
+
+        setErrors(newErrors);
+
+        return Object.keys(newErrors).length === 0;
+
+    }
+
+
+    function handleLogin() {
+
+        if (!validate()) {
+            return;
+        }
+
+        dispatch(loginSuccess(email.trim()));
+
+        navigation.navigate(
+            "Dashboard",
+            {
+                username: email.trim()
+            }
+        );
+
+    }
 
 
     return (
@@ -45,6 +97,8 @@ export default function LoginScreen({ navigation }) {
                 placeholder="Email"
                 value={email}
                 onChangeText={setEmail}
+                keyboardType="email-address"
+                error={errors.email}
             />
 
 
@@ -53,19 +107,13 @@ export default function LoginScreen({ navigation }) {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
+                error={errors.password}
             />
 
 
             <CustomButton
                 title="Login"
-                onPress={() =>
-                    navigation.navigate(
-                        "Dashboard",
-                        {
-                            username: email
-                        }
-                    )
-                }
+                onPress={handleLogin}
             />
 
 
