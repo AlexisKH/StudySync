@@ -17,116 +17,113 @@ import ProfileScreen from './src/screens/ProfileScreen';
 const Stack = createStackNavigator();
 
 export default function App() {
-
   return (
     <Provider store={store}>
-      <NavigationContainer>
+        <NavigationContainer>
+            <Stack.Navigator>
+                <Stack.Screen
+                    name="Login"
+                    component={LoginScreen}
+                />
 
-        <Stack.Navigator>
+                <Stack.Screen
+                    name="Register"
+                    component={RegisterScreen}
+                />
 
-          <Stack.Screen
-            name="Login"
-            component={LoginScreen}
-          />
+                <Stack.Screen
+                    name="Dashboard"
+                    component={DashboardScreen}
+                    options={({ navigation }) => ({
+                        title: "Dashboard",
 
-          <Stack.Screen
-            name="Register"
-            component={RegisterScreen}
-          />
+                        headerLeft: () => (
+                            <HamburgerMenu navigation={navigation} />
+                        ),
 
-          <Stack.Screen
-            name="Dashboard"
-            component={DashboardScreen}
-            options={({ navigation }) => ({
-                title: "Dashboard",
+                        headerTitleAlign: 'center',
 
-                headerLeft: () => (
-                  <HamburgerMenu navigation={navigation} />
-                ),
-                headerTitleAlign: 'center',
-                
-                headerTitleStyle: {
-                  marginLeft: -20
-                },
+                        headerTitleStyle: {
+                            marginLeft: -15
+                        },
 
-                headerBackVisible: false,
-            })}
-          />
+                        headerBackVisible: false
+                    })}
+                />
 
-          <Stack.Screen
-            name="Courses"
-            component={CoursesScreen}
-            options={({ navigation }) => ({
-                title: "Courses",
+                <Stack.Screen
+                    name="Courses"
+                    component={CoursesScreen}
+                    options={({ navigation }) => ({
+                        title: "Courses",
 
-                headerLeft: () => (
-                    <HamburgerMenu navigation={navigation} />
-                ),
+                        headerLeft: () => (
+                            <HamburgerMenu navigation={navigation} />
+                        ),
 
-                headerTitleAlign: "center"
-            })}
-          />
+                        headerTitleAlign: "center"
+                    })}
+                />
 
-          <Stack.Screen
-            name="CourseDetails"
-            component={CourseDetailsScreen}
-            options={({ navigation }) => ({
-                title: "Course Details",
+                <Stack.Screen
+                    name="CourseDetails"
+                    component={CourseDetailsScreen}
+                    options={({ navigation }) => ({
+                        title: "Course Details",
 
-                headerLeft: () => (
-                    <HamburgerMenu navigation={navigation} />
-                ),
+                        headerLeft: () => (
+                            <HamburgerMenu navigation={navigation} />
+                        ),
 
-                headerTitleAlign: "center"
-            })}
-          />
+                        headerTitleAlign: "center"
+                    })}
+                />
 
-          <Stack.Screen
-            name="Assignments"
-            component={AssignmentsScreen}
-            options={({ navigation }) => ({
-                title: "Assignments",
+                <Stack.Screen
+                    name="Assignments"
+                    component={AssignmentsScreen}
+                    options={({ navigation }) => ({
+                        title: "Assignments",
 
-                headerLeft: () => (
-                    <HamburgerMenu navigation={navigation} />
-                ),
+                        headerLeft: () => (
+                            <HamburgerMenu navigation={navigation} />
+                        ),
 
-                headerTitleAlign: "center"
-            })}
-          />
+                        headerTitleAlign: "center"
+                    })}
+                />
 
-          <Stack.Screen
-            name="AssignmentDetails"
-            component={AssignmentDetailsScreen}
-            options={({ navigation }) => ({
-                title: "Assignment Details",
+                <Stack.Screen
+                    name="AssignmentDetails"
+                    component={AssignmentDetailsScreen}
+                    options={({ navigation }) => ({
+                        title: "Assignment Details",
 
-                headerLeft: () => (
-                    <HamburgerMenu navigation={navigation} />
-                ),
+                        headerLeft: () => (
+                            <HamburgerMenu navigation={navigation} />
+                        ),
 
-                headerTitleAlign: "center"
-            })}
-          />
+                        headerTitleAlign: "center"
+                    })}
+                />
 
-          <Stack.Screen
-            name="Profile"
-            component={ProfileScreen}
-            options={({ navigation }) => ({
-                title: "Profile",
+                <Stack.Screen
+                    name="Profile"
+                    component={ProfileScreen}
+                    options={({ navigation }) => ({
+                        title: "Profile",
 
-                headerLeft: () => (
-                    <HamburgerMenu navigation={navigation} />
-                ),
+                        headerLeft: () => (
+                            <HamburgerMenu navigation={navigation} />
+                        ),
 
-                headerTitleAlign: "center"
-            })}
-          />
+                        headerTitleAlign: "center"
+                    })}
+                />
 
-        </Stack.Navigator>
-
-      </NavigationContainer>
+            </Stack.Navigator>
+        </NavigationContainer>
     </Provider>
-  );
+);
 
 }

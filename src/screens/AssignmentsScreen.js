@@ -1,27 +1,20 @@
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import {
-    View,
-    Text,
-    FlatList,
-    StyleSheet,
-    Modal,
-    TextInput,
-    TouchableOpacity,
-    Alert,
-    Platform
-} from 'react-native';
+import { View, Text, FlatList, StyleSheet, Modal, TextInput, TouchableOpacity, Alert, Platform } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 import AssignmentCard from '../components/AssignmentCard';
-import assignmentReducer from '../redux/reducers/assignmentReducers';
-import { addAssignment, removeAssignment } from '../redux/actions/assignmentActions';
+import { addAssignment } from '../redux/actions/assignmentActions';
 import { Colors } from '../styles/colors';
 
 
 export default function AssignmentsScreen({ navigation }) {
     const assignments = useSelector(
         state => state.assignments.assignments
+    );
+
+    const courses = useSelector(
+        state => state.courses.courses
     );
 
     const dispatch = useDispatch();
@@ -32,9 +25,10 @@ export default function AssignmentsScreen({ navigation }) {
     const [assignmentCourse, setAssignmentCourse] = useState('');
     const [dueDate, setDueDate] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
+    const [selectedCourse, setSelectedCourse] = useState(null);
+    const [courseModalVisible, setCourseModalVisible] = useState(false);
 
     const renderAssignment = ({ item }) => (
-
         <AssignmentCard
             title={item.title}
             course={item.course}
@@ -42,36 +36,13 @@ export default function AssignmentsScreen({ navigation }) {
             completed={item.completed}
 
             onPress={() => navigation.navigate("AssignmentDetails", {
+                id: item.id,
                 title: item.title,
                 course: item.course,
                 dueDate: item.dueDate,
                 completed: item.completed
             })}
-
-            onDelete={() => {
-                Alert.alert(
-                    "Delete Assignment",
-                    `Are you sure you want to delete "${item.title}"?`,
-
-                    [
-                        {
-                            text: "Cancel",
-                            style: "cancel"
-                        },
-
-                        {
-                            text: "Delete",
-                            style: "destructive",
-
-                            onPress: () => {
-                                dispatch(removeAssignment(item.id));
-                            }
-                        }
-                    ]
-                );
-            }}
         />
-
     );
 
 
@@ -117,13 +88,10 @@ export default function AssignmentsScreen({ navigation }) {
             >
 
                 <View style={styles.modalOverlay}>
-
                     <View style={styles.modalContainer}>
-
                         <Text style={styles.modalTitle}>
                             Add Assignment
                         </Text>
-
 
                         <TextInput
                             style={styles.input}
@@ -132,14 +100,23 @@ export default function AssignmentsScreen({ navigation }) {
                             onChangeText={setAssignmentTitle}
                         />
 
-
-                        <TextInput
+                        <TouchableOpacity
                             style={styles.input}
-                            placeholder="Course"
-                            value={assignmentCourse}
-                            onChangeText={setAssignmentCourse}
-                        />
-
+                            onPress={() => setCourseModalVisible(true)}
+                        >
+                            <Text
+                                style={{
+                                    color: selectedCourse
+                                        ? Colors.text
+                                        : '#888'
+                                }}
+                            >
+                                {selectedCourse
+                                    ? `${selectedCourse.code} - ${selectedCourse.courseName}`
+                                    : "Select Course"
+                                }
+                            </Text>
+                        </TouchableOpacity>
 
                         <TouchableOpacity
                             style={styles.dateButton}
@@ -157,7 +134,6 @@ export default function AssignmentsScreen({ navigation }) {
                                 display={Platform.OS === 'android' ? 'calendar' : 'default'}
                                 minimumDate={new Date()}
                                 onChange={(event, selectedDate) => {
-
                                     setShowDatePicker(false);
 
                                     if (selectedDate) {
@@ -170,15 +146,14 @@ export default function AssignmentsScreen({ navigation }) {
                         <TouchableOpacity
                             style={styles.saveButton}
                             onPress={() => {
-
                                 if (
                                     assignmentTitle.trim() === '' ||
-                                    assignmentCourse.trim() === ''
+                                    selectedCourse === null
                                 ) {
 
                                     Alert.alert(
                                         "Missing Information",
-                                        "Please fill in all fields."
+                                        "Please enter an assignment name and select a course."
                                     );
 
                                     return;
@@ -186,38 +161,28 @@ export default function AssignmentsScreen({ navigation }) {
 
 
                                 dispatch(addAssignment({
-
                                     id: Date.now().toString(),
-
                                     title: assignmentTitle,
-
-                                    course: assignmentCourse,
-
+                                    course: selectedCourse.code,
                                     dueDate: dueDate.toISOString(),
-
                                     completed: false
-
                                 }));
-
 
                                 Alert.alert(
                                     "Assignment Added",
                                     `${assignmentTitle} has been added.`
                                 );
 
-
                                 setAssignmentTitle('');
-                                setAssignmentCourse('');
+                                setSelectedCourse(null);
                                 setDueDate(new Date());
                                 setModalVisible(false);
-
                             }}
                         >
                             <Text style={styles.saveButtonText}>
                                 Add Assignment
                             </Text>
                         </TouchableOpacity>
-
 
                         <TouchableOpacity onPress={() => setModalVisible(false)}>
                             <Text style={styles.cancelText}>
@@ -227,6 +192,61 @@ export default function AssignmentsScreen({ navigation }) {
                     </View>
                 </View>
             </Modal >
+
+            <Modal
+                visible={courseModalVisible}
+                transparent={true}
+                animationType="slide"
+                onRequestClose={() => setCourseModalVisible(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContainer}>
+                        <Text style={styles.modalTitle}>
+                            Select Course
+                        </Text>
+
+                        {courses.length === 0 ? (
+                            <Text style={styles.emptyText}>
+                                No courses available.
+                                Add a course first.
+                            </Text>
+
+                        ) : (
+
+                            courses.map((course) => (
+                                <TouchableOpacity
+                                    key={course.id}
+                                    style={styles.courseOption}
+
+                                    onPress={() => {
+                                        setSelectedCourse(course);
+                                        setCourseModalVisible(false);
+                                    }}
+                                >
+
+                                    <Text style={styles.courseCode}>
+                                        {course.code}
+                                    </Text>
+
+                                    <Text style={styles.courseName}>
+                                        {course.courseName}
+                                    </Text>
+
+                                </TouchableOpacity>
+                            ))
+                        )}
+
+
+                        <TouchableOpacity
+                            onPress={() => setCourseModalVisible(false)}
+                        >
+                            <Text style={styles.cancelText}>
+                                Cancel
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </Modal>
         </View >
     );
 }
@@ -340,6 +360,24 @@ const styles = StyleSheet.create({
     dateButtonText: {
         color: Colors.text,
         fontSize: 16
+    },
+
+    courseOption: {
+        paddingVertical: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: Colors.accent
+    },
+
+    courseCode: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: Colors.primary
+    },
+
+    courseName: {
+        fontSize: 15,
+        color: Colors.text,
+        marginTop: 3
     },
 
 });
