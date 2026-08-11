@@ -1,51 +1,53 @@
 import React from 'react';
+import {
+    View,
+    Text,
+    StyleSheet,
+    TouchableOpacity
+} from 'react-native';
 
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Colors } from '../styles/colors';
-
+import globalStyles from '../styles/globalStyles';
 
 export default function CourseCard({
-    courseName,
     code,
+    courseName,
     onPress
 }) {
 
     return (
         <TouchableOpacity
-            style={styles.card}
+            style={globalStyles.card}
             onPress={onPress}
         >
 
-            <Text style={styles.code}>
+            <Text style={styles.code}>S
                 {code}
             </Text>
 
-            <Text style={styles.name}>
+            <Text style={styles.courseName}>
                 {courseName}
             </Text>
+
         </TouchableOpacity>
     );
 }
 
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.card,
-        padding: 15,
-        borderRadius: 12,
-        marginVertical: 8
-    },
+
+
 
     code: {
-        fontSize: 14,
-        color: Colors.primary,
-        fontWeight: 'bold'
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: Colors.primary
     },
 
-    name: {
-        fontSize: 20,
+    courseName: {
+        fontSize: 18,
         color: Colors.secondary,
-        fontWeight: 'bold',
         marginTop: 5
-    },
+    }
+
 });

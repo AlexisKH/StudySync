@@ -2,12 +2,9 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
 
-import ProgressBar from 'react-native-progress/Bar';
 import AssignmentCard from '../components/AssignmentCard';
-
 import globalStyles from '../styles/globalStyles';
 import { Colors } from '../styles/colors';
-
 
 export default function DashboardScreen({ route, navigation }) {
     const username = route.params?.username || "Student";
@@ -17,51 +14,63 @@ export default function DashboardScreen({ route, navigation }) {
     );
 
     const upcomingAssignments = assignments
-    .filter(assignment => !assignment.completed)
-    .sort(
-        (a, b) =>
-            new Date(a.dueDate) - new Date(b.dueDate)
-    );
+        .filter(assignment => !assignment.completed)
+        .sort(
+            (a, b) =>
+                new Date(a.dueDate) - new Date(b.dueDate)
+        );
 
     const displayedAssignments = upcomingAssignments.slice(0, 3);
 
     return (
         <View style={globalStyles.container}>
-            <Text
-                style={{
-                    fontSize:30,
-                    fontWeight:'bold',
-                    color:Colors.secondary
-                }}
-            >
+
+            <Text style={globalStyles.title}>
                 Welcome, {username}
             </Text>
 
-            <Text style={styles.sectionTitle}>
+            <Text style={globalStyles.sectionTitle}>
                 Upcoming Assignments
             </Text>
 
             {displayedAssignments.length === 0 ? (
-                <Text style={styles.emptyText}>
+
+                <Text style={globalStyles.emptyText}>
                     No upcoming assignments.
                 </Text>
 
             ) : (
 
                 displayedAssignments.map((assignment) => (
+
                     <AssignmentCard
                         key={assignment.id}
                         title={assignment.title}
                         course={assignment.course}
-                        dueDate={new Date(
-                            assignment.dueDate
-                        ).toLocaleDateString()}
+                        dueDate={
+                            new Date(
+                                assignment.dueDate
+                            ).toLocaleDateString()
+                        }
                         completed={assignment.completed}
+
+                        onPress={() =>
+                            navigation.navigate(
+                                "AssignmentDetails",
+                                {
+                                    id: assignment.id,
+                                    title: assignment.title,
+                                    course: assignment.course,
+                                    dueDate: assignment.dueDate,
+                                    completed: assignment.completed
+                                }
+                            )
+                        }
                     />
+
                 ))
             )}
 
-        
             <TouchableOpacity
                 style={styles.viewAllButton}
                 onPress={() =>
@@ -72,10 +81,8 @@ export default function DashboardScreen({ route, navigation }) {
                     View All Assignments →
                 </Text>
             </TouchableOpacity>
-            
-            
 
-            <Text style={styles.sectionTitle}>
+            <Text style={globalStyles.sectionTitle}>
                 Tasks
             </Text>
 
@@ -84,21 +91,6 @@ export default function DashboardScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-    sectionTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: Colors.secondary,
-        marginTop: 20,
-        marginBottom: 10
-    },
-
-    emptyText: {
-        color: Colors.text,
-        marginTop: 10,
-        marginBottom: 10,
-        textAlign: 'center'
-    },
-
     viewAllButton: {
         alignItems: 'center',
         paddingVertical: 12,

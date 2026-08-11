@@ -3,7 +3,9 @@ import {
     REMOVE_COURSE,
     UPDATE_COURSE,
     SELECT_COURSE,
-    CLEAR_COURSES
+    CLEAR_COURSES,
+    ARCHIVE_COURSE,
+    UNARCHIVE_COURSE
 } from '../actions/courseActions';
 
 
@@ -36,6 +38,36 @@ export default function courseReducer(
                 courses: state.courses.filter(
                     course =>
                         course.id !== action.payload
+                )
+            };
+
+        case ARCHIVE_COURSE:
+            return {
+                ...state,
+
+                courses: state.courses.map(
+                    course =>
+                        course.id === action.payload
+                            ? {
+                                ...course,
+                                archived: true
+                            }
+                            : course
+                )
+            };
+
+        case UNARCHIVE_COURSE:
+            return {
+                ...state,
+
+                courses: state.courses.map(
+                    course =>
+                        course.id === action.payload
+                            ? {
+                                ...course,
+                                archived: false
+                            }
+                            : course
                 )
             };
 

@@ -4,7 +4,7 @@ export const Colors = {
     secondary: "#75644C",     // headers/text
     accent: "#F8C681",        // highlights
 
-    background: "#FFF8ED",    //background
+    background: "#F5E6D3", //"#FFF8ED",    //background
     card: "#FFFFFF",
 
     text: "#3E3428",
