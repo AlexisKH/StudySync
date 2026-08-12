@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 
 import { Colors } from '../styles/colors';
+import globalStyles from '../styles/globalStyles';
 
 export default function AssignmentCard({
     title,
@@ -12,54 +13,22 @@ export default function AssignmentCard({
 }) {
 
     return (
-        <TouchableOpacity style={styles.card} onPress={onPress}>
-            <Text style={styles.title}>
+        <TouchableOpacity style={globalStyles.card} onPress={onPress}>
+            <Text style={globalStyles.subtitle}>
                 {title}
             </Text>
 
-            <Text style={styles.course}>
+            <Text style={globalStyles.courseName}>
                 {course}
             </Text>
 
-            <Text style={styles.date}>
+            <Text style={globalStyles.date}>
                 Due: {new Date(dueDate).toLocaleDateString()}
             </Text>
 
-            <Text style={styles.status}>
+            <Text style={globalStyles.status}>
                 {completed ? "Completed ✓" : "In Progress"}
             </Text>
         </TouchableOpacity>
     );
 }
-
-
-const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.card,
-        padding: 15,
-        borderRadius: 12,
-        marginVertical: 8
-    },
-
-    title: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: Colors.secondary
-    },
-
-    course: {
-        color: Colors.text,
-        marginTop: 5
-    },
-
-    date: {
-        color: Colors.text,
-        marginTop: 5
-    },
-
-    status: {
-        marginTop: 8,
-        color: Colors.primary,
-        fontWeight: 'bold'
-    },
-});

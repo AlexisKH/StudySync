@@ -23,17 +23,6 @@ export default function App() {
         <Provider store={store}>
             <NavigationContainer>
                 <Stack.Navigator>
-
-                    <Stack.Screen
-                        name="Login"
-                        component={LoginScreen}
-                    />
-
-                    <Stack.Screen
-                        name="Register"
-                        component={RegisterScreen}
-                    />
-
                     <Stack.Screen
                         name="Dashboard"
                         component={DashboardScreen}
@@ -53,6 +42,18 @@ export default function App() {
                             headerBackVisible: false
                         })}
                     />
+                    
+                    <Stack.Screen
+                        name="Login"
+                        component={LoginScreen}
+                    />
+
+                    <Stack.Screen
+                        name="Register"
+                        component={RegisterScreen}
+                    />
+
+                    
 
                     <Stack.Screen
                         name="Courses"

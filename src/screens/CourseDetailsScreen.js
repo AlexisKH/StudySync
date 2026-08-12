@@ -1,18 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
     View,
     Text,
     TouchableOpacity,
-    Alert
+    Alert,
+    Modal,
+    TextInput
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import globalStyles from '../styles/globalStyles';
 
 import {
     removeCourse,
     archiveCourse,
-    unarchiveCourse
+    unarchiveCourse,
+    updateCourse
 } from '../redux/actions/courseActions';
 
 export default function CourseDetailsScreen({
@@ -20,36 +24,28 @@ export default function CourseDetailsScreen({
     navigation
 }) {
 
-    const course = route?.params;
+    const {
+        id,
+        code,
+        courseName,
+        archived
+    } = route.params;
 
     const dispatch = useDispatch();
+
+    const [editModalVisible, setEditModalVisible] = useState(false);
+
+    const [editCode, setEditCode] = useState(code);
+    const [editCourseName, setEditCourseName] = useState(courseName);
 
     const assignments = useSelector(
         state => state.assignments.assignments
     );
 
-    if (!course) {
-        return (
-            <View style={globalStyles.centeredContainer}>
-                <Text style={globalStyles.emptyText}>
-                    Course information could not be loaded.
-                </Text>
-            </View>
-        );
-    }
-
-    const {
-        id,
-        code,
-        courseName,
-        archived = false
-    } = course;
-
-
     const courseAssignments = assignments
         .filter(
             assignment =>
-                assignment.course === code &&
+                assignment.courseId === id &&
                 !assignment.completed
         )
         .sort(
@@ -57,6 +53,44 @@ export default function CourseDetailsScreen({
                 new Date(a.dueDate) -
                 new Date(b.dueDate)
         );
+
+
+    const handleEdit = () => {
+
+        if (
+            editCode.trim() === '' ||
+            editCourseName.trim() === ''
+        ) {
+
+            Alert.alert(
+                "Missing Information",
+                "Please enter a course code and course name."
+            );
+
+            return;
+        }
+
+        dispatch(
+            updateCourse({
+                id: id,
+                code: editCode.trim(),
+                courseName: editCourseName.trim(),
+                archived: archived
+            })
+        );
+
+        setEditModalVisible(false);
+
+        navigation.replace(
+            "CourseDetails",
+            {
+                id: id,
+                code: editCode.trim(),
+                courseName: editCourseName.trim(),
+                archived: archived
+            }
+        );
+    };
 
 
     const handleArchiveToggle = () => {
@@ -150,71 +184,61 @@ export default function CourseDetailsScreen({
         >
 
             <View>
+                <View style={globalStyles.headerRow}>
+                     <Text style={globalStyles.courseCodeLarge}>
+                        {code}
+                    </Text>
 
-                <Text style={globalStyles.courseCode}>
-                    {code}
-                </Text>
+                    <Text style={globalStyles.courseNameLarge}>
+                        {courseName}
+                    </Text>
+                </View>
 
-                <Text style={globalStyles.title}>
-                    {courseName}
-                </Text>
 
                 <Text style={globalStyles.sectionTitle}>
-                    Related Assignments
+                    Assignments
                 </Text>
 
 
                 {courseAssignments.length === 0 ? (
 
                     <Text style={globalStyles.emptyText}>
-                        No assignments in progress for this course.
+                        No assignments in progress.
                     </Text>
 
                 ) : (
 
-                    courseAssignments.map(
-                        assignment => (
+                    courseAssignments.map((assignment) => (
+                        <TouchableOpacity
+                            key={assignment.id}
+                            style={globalStyles.card}
+                            onPress={() =>
+                                navigation.navigate(
+                                    "AssignmentDetails",
+                                    {
+                                        id: assignment.id,
+                                        title: assignment.title,
+                                        courseId: assignment.courseId,
+                                        dueDate: assignment.dueDate,
+                                        completed: assignment.completed
+                                    }
+                                )
+                            }
+                        >
 
-                            <TouchableOpacity
-                                key={assignment.id}
-                                style={globalStyles.card}
-                                onPress={() =>
-                                    navigation.navigate(
-                                        "AssignmentDetails",
-                                        {
-                                            id: assignment.id,
-                                            title: assignment.title,
-                                            course: assignment.course,
-                                            dueDate: assignment.dueDate,
-                                            completed:
-                                                assignment.completed
-                                        }
-                                    )
+                            <Text style={globalStyles.courseName}>
+                                {assignment.title}
+                            </Text>
+
+                            <Text style={globalStyles.dateButtonText}>
+                                Due: {
+                                    new Date(
+                                        assignment.dueDate
+                                    ).toLocaleDateString()
                                 }
-                            >
+                            </Text>
 
-                                <Text
-                                    style={
-                                        globalStyles.courseName
-                                    }
-                                >
-                                    {assignment.title}
-                                </Text>
-
-                                <Text
-                                    style={
-                                        globalStyles.dateButtonText
-                                    }
-                                >
-                                    Due: {
-                                        new Date(
-                                            assignment.dueDate
-                                        ).toLocaleDateString()
-                                    }
-                                </Text>
-
-                            </TouchableOpacity>
-
+                        </TouchableOpacity>
                         )
                     )
                 )}
@@ -222,39 +246,147 @@ export default function CourseDetailsScreen({
             </View>
 
 
-            <View>
-
-                <TouchableOpacity
-                    style={globalStyles.button}
-                    onPress={handleArchiveToggle}
+            <View
+                style={{
+                    marginTop: 'auto'
+                }}
+            >
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        gap: 10
+                    }}
                 >
-
-                    <Text
-                        style={globalStyles.buttonText}
+                    <TouchableOpacity
+                        style={[
+                            globalStyles.button,
+                            {
+                                flex: 1,
+                                marginTop: 0
+                            }
+                        ]}
+                        onPress={() => {
+                            setEditCode(code);
+                            setEditCourseName(courseName);
+                            setEditModalVisible(true);
+                        }}
                     >
-                        {archived
-                            ? "Unarchive Course"
-                            : "Archive Course"
-                        }
-                    </Text>
+                        <Text style={globalStyles.buttonText}>
+                            Edit{' '}
+                            <Ionicons
+                                name="create-outline"
+                                size={18}
+                                color="#FFFFFF"
+                            />
+                        </Text>
+                    </TouchableOpacity>
 
-                </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={[
+                            globalStyles.button,
+                            {
+                                flex: 1,
+                                marginTop: 0
+                            }
+                        ]}
+                        onPress={handleArchiveToggle}
+                    >
+                        <Text style={globalStyles.buttonText}>
+                            {archived
+                                ? "Unarchive "
+                                : "Archive "
+                            }
+
+                            <Ionicons
+                                name="archive-outline"
+                                size={18}
+                                color="#FFFFFF"
+                            />
+                        </Text>
+                    </TouchableOpacity>
+                </View>
 
 
                 <TouchableOpacity
                     style={globalStyles.deleteButton}
                     onPress={handleDelete}
                 >
-
-                    <Text
-                        style={globalStyles.buttonText}
-                    >
-                        Delete Course
+                    <Text style={globalStyles.buttonText}>
+                        Delete Course{' '}
+                        <Ionicons
+                            name="trash-outline"
+                            size={18}
+                            color="#FFFFFF"
+                        />
                     </Text>
-
                 </TouchableOpacity>
-
             </View>
+
+
+            <Modal
+                visible={editModalVisible}
+                transparent={true}
+                animationType="slide"
+                onRequestClose={() =>
+                    setEditModalVisible(false)
+                }
+            >
+
+                <View style={globalStyles.modalOverlay}>
+
+                    <View style={globalStyles.modalContainer}>
+
+                        <Text style={globalStyles.modalTitle}>
+                            Edit Course
+                        </Text>
+
+
+                        <TextInput
+                            style={globalStyles.input}
+                            placeholder="Course Code"
+                            value={editCode}
+                            onChangeText={setEditCode}
+                        />
+
+
+                        <TextInput
+                            style={globalStyles.input}
+                            placeholder="Course Name"
+                            value={editCourseName}
+                            onChangeText={setEditCourseName}
+                        />
+
+
+                        <TouchableOpacity
+                            style={globalStyles.button}
+                            onPress={handleEdit}
+                        >
+
+                            <Text style={globalStyles.buttonText}>
+                                Save Changes
+                            </Text>
+
+                        </TouchableOpacity>
+
+
+                        <TouchableOpacity
+                            onPress={() =>
+                                setEditModalVisible(false)
+                            }
+                        >
+
+                            <Text style={globalStyles.cancelText}>
+                                Cancel
+                            </Text>
+
+                        </TouchableOpacity>
+
+                    </View>
+
+                </View>
+
+            </Modal>
 
         </View>
     );

@@ -9,7 +9,7 @@ import {
     Alert,
     Platform
 } from 'react-native';
-
+import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 import {
@@ -19,8 +19,6 @@ import {
 } from '../redux/actions/assignmentActions';
 
 import globalStyles from '../styles/globalStyles';
-import { Colors } from '../styles/colors';
-
 
 export default function AssignmentDetailsScreen({
     route,
@@ -32,7 +30,7 @@ export default function AssignmentDetailsScreen({
     const {
         id,
         title,
-        course,
+        courseId,
         dueDate,
         completed
     } = route.params;
@@ -43,14 +41,22 @@ export default function AssignmentDetailsScreen({
     );
 
 
+    const currentCourse = useSelector(
+        state =>
+            state.courses.courses.find(
+                course => course.id === courseId
+            )
+    );
+
+
     const [editModalVisible, setEditModalVisible] =
         useState(false);
 
     const [editTitle, setEditTitle] =
         useState(title);
 
-    const [editCourse, setEditCourse] =
-        useState(course);
+    const [editCourseId, setEditCourseId] =
+        useState(courseId);
 
     const [editDueDate, setEditDueDate] =
         useState(new Date(dueDate));
@@ -75,11 +81,22 @@ export default function AssignmentDetailsScreen({
         }
 
 
+        if (!editCourseId) {
+
+            Alert.alert(
+                "Missing Information",
+                "Please select a course."
+            );
+
+            return;
+        }
+
+
         dispatch(
             updateAssignment({
                 id: id,
                 title: editTitle.trim(),
-                course: editCourse,
+                courseId: editCourseId,
                 dueDate: editDueDate.toISOString(),
                 completed: completed
             })
@@ -119,6 +136,11 @@ export default function AssignmentDetailsScreen({
     };
 
 
+    const selectedEditCourse = courses.find(
+        course => course.id === editCourseId
+    );
+
+
     return (
         <View style={globalStyles.container}>
 
@@ -134,7 +156,10 @@ export default function AssignmentDetailsScreen({
                 </Text>
 
                 <Text style={globalStyles.courseName}>
-                    {course}
+                    {currentCourse
+                        ? `${currentCourse.code} - ${currentCourse.courseName}`
+                        : "Unknown Course"
+                    }
                 </Text>
 
 
@@ -161,57 +186,88 @@ export default function AssignmentDetailsScreen({
                 </Text>
 
 
-                <TouchableOpacity
-                    style={globalStyles.button}
-                    onPress={() =>
-                        setEditModalVisible(true)
-                    }
-                >
-
-                    <Text style={globalStyles.buttonText}>
-                        Edit Assignment  ✍︎ 
-                    </Text>
-
-                </TouchableOpacity>
-
-
-                <TouchableOpacity
-                    style={[
-                        globalStyles.button,
-                        {
-                            backgroundColor: '#27772a'
-                        }
-                    ]}
-                    onPress={() => {
-
-                        dispatch(
-                            toggleAssignment(id)
-                        );
-
-                        navigation.goBack();
-
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        gap: 10,
+                        marginTop: 15
                     }}
                 >
-
-                    <Text style={globalStyles.buttonText}>
-                        {completed
-                            ? "Mark as Not Completed"
-                            : "Mark as Completed  ✓"
+                    <TouchableOpacity
+                        style={[
+                            globalStyles.button,
+                            {
+                                flex: 1,
+                                marginTop: 0
+                            }
+                        ]}
+                        onPress={() =>
+                            setEditModalVisible(true)
                         }
-                    </Text>
+                    >
+                        <Text style={globalStyles.buttonText}>
+                            Edit{' '}
+                            <Ionicons
+                                name="create-outline"
+                                size={18}
+                                color="#FFFFFF"
+                            />
+                        </Text>
+                    </TouchableOpacity>
 
-                </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={[
+                            globalStyles.button,
+                            {
+                                flex: 1,
+                                marginTop: 0,
+                                backgroundColor: completed
+                                    ? '#E0A800'
+                                    : '#27772a'
+                            }
+                        ]}
+                        onPress={() => {
+
+                            dispatch(
+                                toggleAssignment(id)
+                            );
+
+                            navigation.goBack();
+
+                        }}
+                    >
+                        <Text style={globalStyles.buttonText}>
+                            {completed
+                                ? "Not Completed"
+                                : "Complete"
+                            }
+                            <Ionicons
+                                name={
+                                    completed
+                                        ? "close-outline"
+                                        : "checkmark-outline"
+                                }
+                                size={18}
+                                color="#FFFFFF"
+                            />
+                        </Text>
+                    </TouchableOpacity>
+                </View>
 
 
                 <TouchableOpacity
                     style={globalStyles.deleteButton}
                     onPress={handleDelete}
                 >
-
                     <Text style={globalStyles.buttonText}>
-                        Delete Assignment ✗
+                        Delete Assignment{' '}
+                        <Ionicons
+                            name="trash-outline"
+                            size={18}
+                            color="#FFFFFF"
+                        />
                     </Text>
-
                 </TouchableOpacity>
 
             </View>
@@ -252,13 +308,14 @@ export default function AssignmentDetailsScreen({
 
                             <Text
                                 style={{
-                                    color: editCourse
-                                        ? Colors.text
+                                    color: selectedEditCourse
+                                        ? '#000'
                                         : '#888'
                                 }}
                             >
-                                {editCourse ||
-                                    "Select Course"
+                                {selectedEditCourse
+                                    ? `${selectedEditCourse.code} - ${selectedEditCourse.courseName}`
+                                    : "Select Course"
                                 }
                             </Text>
 
@@ -307,9 +364,11 @@ export default function AssignmentDetailsScreen({
                                     setShowDatePicker(false);
 
                                     if (selectedDate) {
+
                                         setEditDueDate(
                                             selectedDate
                                         );
+
                                     }
 
                                 }}
@@ -384,8 +443,8 @@ export default function AssignmentDetailsScreen({
                                     }
                                     onPress={() => {
 
-                                        setEditCourse(
-                                            courseItem.code
+                                        setEditCourseId(
+                                            courseItem.id
                                         );
 
                                         setCourseModalVisible(

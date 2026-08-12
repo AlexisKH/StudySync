@@ -2,7 +2,6 @@ import React from 'react';
 import {
     View,
     Text,
-    StyleSheet,
     TouchableOpacity
 } from 'react-native';
 
@@ -21,33 +20,14 @@ export default function CourseCard({
             onPress={onPress}
         >
 
-            <Text style={styles.code}>S
+            <Text style={globalStyles.courseCode}>
                 {code}
             </Text>
 
-            <Text style={styles.courseName}>
+            <Text style={globalStyles.courseName}>
                 {courseName}
             </Text>
 
         </TouchableOpacity>
     );
 }
-
-
-const styles = StyleSheet.create({
-
-
-
-    code: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: Colors.primary
-    },
-
-    courseName: {
-        fontSize: 18,
-        color: Colors.secondary,
-        marginTop: 5
-    }
-
-});

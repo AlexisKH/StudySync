@@ -1,15 +1,24 @@
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { View, Text, ScrollView, Modal, TextInput, TouchableOpacity, Alert, Platform } from 'react-native';
+import {
+    View,
+    Text,
+    ScrollView,
+    Modal,
+    TextInput,
+    TouchableOpacity,
+    Alert,
+    Platform
+} from 'react-native';
+
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 import AssignmentCard from '../components/AssignmentCard';
 import { addAssignment } from '../redux/actions/assignmentActions';
-import { Colors } from '../styles/colors';
 import globalStyles from '../styles/globalStyles';
 
-
 export default function AssignmentsScreen({ navigation }) {
+
     const assignments = useSelector(
         state => state.assignments.assignments
     );
@@ -45,20 +54,36 @@ export default function AssignmentsScreen({ navigation }) {
         );
 
 
+    const getCourseCode = (courseId) => {
+
+        const course = courses.find(
+            course => course.id === courseId
+        );
+
+        return course
+            ? course.code
+            : "Unknown Course";
+    };
+
+
     return (
         <View style={globalStyles.container}>
-            <Text style={globalStyles.title}>
-                My Assignments
-            </Text>
 
-            <TouchableOpacity
-                style={globalStyles.button}
-                onPress={() => setModalVisible(true)}
-            >
-                <Text style={globalStyles.buttonText}>
-                    + Add Assignment
+            <View style={globalStyles.headerRow}>
+                <Text style={globalStyles.title}>
+                    My Assignments
                 </Text>
-            </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={globalStyles.smallButton}
+                    onPress={() => setModalVisible(true)}
+                >
+                    <Text style={globalStyles.buttonText}>
+                        + Add Assignment
+                    </Text>
+                </TouchableOpacity>
+            </View>
+
 
             <ScrollView
                 showsVerticalScrollIndicator={false}
@@ -70,6 +95,7 @@ export default function AssignmentsScreen({ navigation }) {
 
 
                 {upcomingAssignments.length === 0 ? (
+
                     <Text style={globalStyles.emptyText}>
                         No upcoming assignments.
                     </Text>
@@ -77,10 +103,13 @@ export default function AssignmentsScreen({ navigation }) {
                 ) : (
 
                     upcomingAssignments.map((assignment) => (
+
                         <AssignmentCard
                             key={assignment.id}
                             title={assignment.title}
-                            course={assignment.course}
+                            course={getCourseCode(
+                                assignment.courseId
+                            )}
                             dueDate={assignment.dueDate}
                             completed={assignment.completed}
 
@@ -90,7 +119,7 @@ export default function AssignmentsScreen({ navigation }) {
                                     {
                                         id: assignment.id,
                                         title: assignment.title,
-                                        course: assignment.course,
+                                        courseId: assignment.courseId,
                                         dueDate: assignment.dueDate,
                                         completed: assignment.completed
                                     }
@@ -102,11 +131,14 @@ export default function AssignmentsScreen({ navigation }) {
 
                 )}
 
+
                 <Text style={globalStyles.sectionTitle}>
                     Completed
                 </Text>
 
-                  {completedAssignments.length === 0 ? (
+
+                {completedAssignments.length === 0 ? (
+
                     <Text style={globalStyles.emptyText}>
                         No completed assignments.
                     </Text>
@@ -114,10 +146,13 @@ export default function AssignmentsScreen({ navigation }) {
                 ) : (
 
                     completedAssignments.map((assignment) => (
+
                         <AssignmentCard
                             key={assignment.id}
                             title={assignment.title}
-                            course={assignment.course}
+                            course={getCourseCode(
+                                assignment.courseId
+                            )}
                             dueDate={assignment.dueDate}
                             completed={assignment.completed}
 
@@ -127,14 +162,16 @@ export default function AssignmentsScreen({ navigation }) {
                                     {
                                         id: assignment.id,
                                         title: assignment.title,
-                                        course: assignment.course,
+                                        courseId: assignment.courseId,
                                         dueDate: assignment.dueDate,
                                         completed: assignment.completed
                                     }
                                 )
                             }
                         />
+
                     ))
+
                 )}
 
             </ScrollView>
@@ -150,10 +187,13 @@ export default function AssignmentsScreen({ navigation }) {
             >
 
                 <View style={globalStyles.modalOverlay}>
+
                     <View style={globalStyles.modalContainer}>
+
                         <Text style={globalStyles.modalTitle}>
                             Add Assignment
                         </Text>
+
 
                         <TextInput
                             style={globalStyles.input}
@@ -162,16 +202,18 @@ export default function AssignmentsScreen({ navigation }) {
                             onChangeText={setAssignmentTitle}
                         />
 
+
                         <TouchableOpacity
                             style={globalStyles.input}
                             onPress={() =>
                                 setCourseModalVisible(true)
                             }
                         >
+
                             <Text
                                 style={{
                                     color: selectedCourse
-                                        ? Colors.text
+                                        ? '#000'
                                         : '#888'
                                 }}
                             >
@@ -180,7 +222,9 @@ export default function AssignmentsScreen({ navigation }) {
                                     : "Select Course"
                                 }
                             </Text>
+
                         </TouchableOpacity>
+
 
                         <TouchableOpacity
                             style={globalStyles.dateButton}
@@ -188,13 +232,18 @@ export default function AssignmentsScreen({ navigation }) {
                                 setShowDatePicker(true)
                             }
                         >
+
                             <Text style={globalStyles.dateButtonText}>
-                                Due Date: {dueDate.toLocaleDateString()}
+                                Due Date: {
+                                    dueDate.toLocaleDateString()
+                                }
                             </Text>
+
                         </TouchableOpacity>
 
 
                         {showDatePicker && (
+
                             <DateTimePicker
                                 value={dueDate}
                                 mode="date"
@@ -217,8 +266,10 @@ export default function AssignmentsScreen({ navigation }) {
                                     if (selectedDate) {
                                         setDueDate(selectedDate);
                                     }
+
                                 }}
                             />
+
                         )}
 
 
@@ -240,15 +291,17 @@ export default function AssignmentsScreen({ navigation }) {
                                     return;
                                 }
 
+
                                 dispatch(
                                     addAssignment({
                                         id: Date.now().toString(),
-                                        title: assignmentTitle,
-                                        course: selectedCourse.code,
+                                        title: assignmentTitle.trim(),
+                                        courseId: selectedCourse.id,
                                         dueDate: dueDate.toISOString(),
                                         completed: false
                                     })
                                 );
+
 
                                 Alert.alert(
                                     "Assignment Added",
@@ -260,27 +313,35 @@ export default function AssignmentsScreen({ navigation }) {
                                 setSelectedCourse(null);
                                 setDueDate(new Date());
                                 setModalVisible(false);
+
                             }}
                         >
 
                             <Text style={globalStyles.buttonText}>
                                 Add Assignment
                             </Text>
+
                         </TouchableOpacity>
+
 
                         <TouchableOpacity
                             onPress={() =>
                                 setModalVisible(false)
                             }
                         >
+
                             <Text style={globalStyles.cancelText}>
                                 Cancel
                             </Text>
 
                         </TouchableOpacity>
+
                     </View>
+
                 </View>
+
             </Modal>
+
 
             <Modal
                 visible={courseModalVisible}
@@ -292,12 +353,16 @@ export default function AssignmentsScreen({ navigation }) {
             >
 
                 <View style={globalStyles.modalOverlay}>
+
                     <View style={globalStyles.modalContainer}>
+
                         <Text style={globalStyles.modalTitle}>
                             Select Course
                         </Text>
 
+
                         {courses.length === 0 ? (
+
                             <Text style={globalStyles.emptyText}>
                                 No courses available.
                                 Add a course first.
@@ -306,6 +371,7 @@ export default function AssignmentsScreen({ navigation }) {
                         ) : (
 
                             courses.map((course) => (
+
                                 <TouchableOpacity
                                     key={course.id}
                                     style={globalStyles.courseOption}
@@ -326,8 +392,11 @@ export default function AssignmentsScreen({ navigation }) {
                                     <Text style={globalStyles.courseName}>
                                         {course.courseName}
                                     </Text>
+
                                 </TouchableOpacity>
+
                             ))
+
                         )}
 
 
@@ -336,14 +405,19 @@ export default function AssignmentsScreen({ navigation }) {
                                 setCourseModalVisible(false)
                             }
                         >
+
                             <Text style={globalStyles.cancelText}>
                                 Cancel
                             </Text>
 
                         </TouchableOpacity>
+
                     </View>
+
                 </View>
+
             </Modal>
+
         </View>
     );
 }

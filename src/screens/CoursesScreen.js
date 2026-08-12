@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
     View,
     Text,
     ScrollView,
+    Modal,
     TextInput,
     TouchableOpacity,
-    Modal,
     Alert
 } from 'react-native';
 
@@ -22,10 +22,10 @@ export default function CoursesScreen({ navigation }) {
 
     const dispatch = useDispatch();
 
-    const [modalVisible, setModalVisible] = React.useState(false);
+    const [modalVisible, setModalVisible] = useState(false);
 
-    const [courseCode, setCourseCode] = React.useState('');
-    const [courseName, setCourseName] = React.useState('');
+    const [courseCode, setCourseCode] = useState('');
+    const [courseName, setCourseName] = useState('');
 
 
     const currentCourses = courses.filter(
@@ -38,90 +38,108 @@ export default function CoursesScreen({ navigation }) {
 
 
     return (
-        <ScrollView style={globalStyles.container}>
+        <View style={globalStyles.container}>
 
             <View style={globalStyles.headerRow}>
+
                 <Text style={globalStyles.title}>
                     My Courses
                 </Text>
 
                 <TouchableOpacity
                     style={globalStyles.smallButton}
-                    onPress={() => setModalVisible(true)}
+                    onPress={() =>
+                        setModalVisible(true)
+                    }
                 >
                     <Text style={globalStyles.buttonText}>
                         + Add Course
                     </Text>
                 </TouchableOpacity>
+
             </View>
 
 
-            <View style={globalStyles.sectionCard}>
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+            >
+
                 <Text style={globalStyles.sectionTitle}>
                     Current Courses
                 </Text>
 
-                {courses.filter(course => !course.archived).length === 0 ? (
+
+                {currentCourses.length === 0 ? (
+
                     <Text style={globalStyles.emptyText}>
                         No current courses.
                     </Text>
-                ) : (
-                    courses
-                        .filter(course => !course.archived)
-                        .map((course) => (
-                            <CourseCard
-                                key={course.id}
-                                code={course.code}
-                                courseName={course.courseName}
-                                onPress={() =>
-                                    navigation.navigate(
-                                        "CourseDetails",
-                                        {
-                                            id: course.id,
-                                            code: course.code,
-                                            courseName: course.courseName,
-                                            archived: course.archived
-                                        }
-                                    )
-                                }
-                            />
-                        ))
-                )}
-            </View>
 
-            <View style={globalStyles.sectionCard}>
+                ) : (
+
+                    currentCourses.map((course) => (
+
+                        <CourseCard
+                            key={course.id}
+                            code={course.code}
+                            courseName={course.courseName}
+
+                            onPress={() =>
+                                navigation.navigate(
+                                    "CourseDetails",
+                                    {
+                                        id: course.id,
+                                        code: course.code,
+                                        courseName: course.courseName,
+                                        archived: course.archived
+                                    }
+                                )
+                            }
+                        />
+
+                    ))
+
+                )}
+
+
                 <Text style={globalStyles.sectionTitle}>
                     Past Courses
                 </Text>
 
-                {courses.filter(course => course.archived).length === 0 ? (
+
+                {archivedCourses.length === 0 ? (
+
                     <Text style={globalStyles.emptyText}>
                         No past courses.
                     </Text>
+
                 ) : (
-                    courses
-                        .filter(course => course.archived)
-                        .map((course) => (
-                            <CourseCard
-                                key={course.id}
-                                code={course.code}
-                                courseName={course.courseName}
-                                onPress={() =>
-                                    navigation.navigate(
-                                        "CourseDetails",
-                                        {
-                                            id: course.id,
-                                            code: course.code,
-                                            courseName: course.courseName,
-                                            archived: course.archived
-                                        }
-                                    )
-                                }
-                            />
-                        ))
+
+                    archivedCourses.map((course) => (
+
+                        <CourseCard
+                            key={course.id}
+                            code={course.code}
+                            courseName={course.courseName}
+
+                            onPress={() =>
+                                navigation.navigate(
+                                    "CourseDetails",
+                                    {
+                                        id: course.id,
+                                        code: course.code,
+                                        courseName: course.courseName,
+                                        archived: course.archived
+                                    }
+                                )
+                            }
+                        />
+
+                    ))
+
                 )}
-            </View>
-   
+
+            </ScrollView>
 
 
             <Modal
@@ -160,6 +178,7 @@ export default function CoursesScreen({ navigation }) {
 
                         <TouchableOpacity
                             style={globalStyles.button}
+
                             onPress={() => {
 
                                 if (
@@ -218,6 +237,6 @@ export default function CoursesScreen({ navigation }) {
 
             </Modal>
 
-        </ScrollView>
+        </View>
     );
 }

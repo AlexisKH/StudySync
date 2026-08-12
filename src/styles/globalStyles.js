@@ -17,17 +17,29 @@ const globalStyles = StyleSheet.create({
         padding: 20
     },
 
+    headerTitle: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: Colors.secondary,
+    },
+
     title: {
         fontSize: 28,
         fontWeight: 'bold',
         color: Colors.secondary,
-        marginBottom: 15
+        
     },
 
     subtitle: {
-        fontSize: 16,
-        color: Colors.text,
-        marginBottom: 20
+        fontSize: 22,
+        fontWeight: 'bold',
+        color: Colors.secondary,
+    },
+
+    status: {
+        marginTop: 8,
+        color: Colors.primary,
+        fontWeight: 'bold'
     },
 
     sectionTitle: {
@@ -38,22 +50,19 @@ const globalStyles = StyleSheet.create({
         marginBottom: 5
     },
 
-    card: {
-        backgroundColor: '#FFF8ED',
-        borderRadius: 12,
-        padding: 15,
-        marginVertical: 10,
-        borderWidth: 1,
-        borderColor: '#F8C681'
-    },
-
     sectionCard: {
-        backgroundColor: '#FFF8ED',
+        
         borderRadius: 15,
         padding: 15,
         marginBottom: 15,
-        borderWidth: 1,
-        borderColor: '#D8B892'
+       
+    },
+
+    card: {
+        backgroundColor: Colors.card,
+        padding: 15,
+        borderRadius: 12,
+        marginVertical: 8
     },
 
     headerRow: {
@@ -95,6 +104,25 @@ const globalStyles = StyleSheet.create({
         fontSize: 15,
         color: Colors.text,
         marginTop: 3
+    },
+
+    courseCodeLarge: {
+        fontSize: 26,
+        fontWeight: 'bold',
+        color: Colors.primary,
+        flex: 1
+    },
+
+    courseNameLarge: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: Colors.secondary,
+        flex: 2
+    },
+
+    date: {
+        color: Colors.text,
+        marginTop: 5
     },
 
     

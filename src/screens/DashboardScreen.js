@@ -1,26 +1,57 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSelector } from 'react-redux';
 
 import AssignmentCard from '../components/AssignmentCard';
 import globalStyles from '../styles/globalStyles';
 import { Colors } from '../styles/colors';
 
-export default function DashboardScreen({ route, navigation }) {
-    const username = route.params?.username || "Student";
+export default function DashboardScreen({
+    route,
+    navigation
+}) {
+
+    const username =
+        route.params?.username || "Student";
+
 
     const assignments = useSelector(
-        state => state.assignments.assignments
+        state =>
+            Array.isArray(state.assignments?.assignments)
+                ? state.assignments.assignments
+                : []
     );
+
+
+    const courses = useSelector(
+        state => state.courses.courses
+    );
+
 
     const upcomingAssignments = assignments
         .filter(assignment => !assignment.completed)
         .sort(
             (a, b) =>
-                new Date(a.dueDate) - new Date(b.dueDate)
+                new Date(a.dueDate) -
+                new Date(b.dueDate)
         );
 
-    const displayedAssignments = upcomingAssignments.slice(0, 3);
+
+    const displayedAssignments =
+        upcomingAssignments.slice(0, 3);
+
+
+    const getCourseCode = (courseId) => {
+
+        const course = courses.find(
+            course => course.id === courseId
+        );
+
+        return course
+            ? course.code
+            : "Unknown Course";
+    };
+
 
     return (
         <View style={globalStyles.container}>
@@ -29,9 +60,11 @@ export default function DashboardScreen({ route, navigation }) {
                 Welcome, {username}
             </Text>
 
+
             <Text style={globalStyles.sectionTitle}>
                 Upcoming Assignments
             </Text>
+
 
             {displayedAssignments.length === 0 ? (
 
@@ -46,12 +79,10 @@ export default function DashboardScreen({ route, navigation }) {
                     <AssignmentCard
                         key={assignment.id}
                         title={assignment.title}
-                        course={assignment.course}
-                        dueDate={
-                            new Date(
-                                assignment.dueDate
-                            ).toLocaleDateString()
-                        }
+                        course={getCourseCode(
+                            assignment.courseId
+                        )}
+                        dueDate={assignment.dueDate}
                         completed={assignment.completed}
 
                         onPress={() =>
@@ -60,7 +91,7 @@ export default function DashboardScreen({ route, navigation }) {
                                 {
                                     id: assignment.id,
                                     title: assignment.title,
-                                    course: assignment.course,
+                                    courseId: assignment.courseId,
                                     dueDate: assignment.dueDate,
                                     completed: assignment.completed
                                 }
@@ -69,7 +100,9 @@ export default function DashboardScreen({ route, navigation }) {
                     />
 
                 ))
+
             )}
+
 
             <TouchableOpacity
                 style={styles.viewAllButton}
@@ -77,10 +110,13 @@ export default function DashboardScreen({ route, navigation }) {
                     navigation.navigate("Assignments")
                 }
             >
+
                 <Text style={styles.viewAllText}>
                     View All Assignments →
                 </Text>
+
             </TouchableOpacity>
+
 
             <Text style={globalStyles.sectionTitle}>
                 Tasks
