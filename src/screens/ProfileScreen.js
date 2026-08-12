@@ -1,36 +1,61 @@
 import React, { useState } from 'react';
-
-import {
-    View,
-    Text,
-    StyleSheet
-} from 'react-native';
-
+import { View, Text } from 'react-native';
 import { CommonActions } from '@react-navigation/native';
-
 import { useSelector, useDispatch } from 'react-redux';
 
 import CustomInput from '../components/CustomInput';
 import CustomButton from '../components/CustomButton';
-
 import globalStyles from '../styles/globalStyles';
-import { Colors } from '../styles/colors';
 
-import { updateProfile, logout } from '../redux/actions/userActions';
-
+import {
+    updateProfile,
+    logout
+} from '../redux/actions/userActions';
 
 export default function ProfileScreen({ navigation }) {
 
     const dispatch = useDispatch();
 
-    const user = useSelector((state) => state.user);
+    const user = useSelector(
+        (state) => state.user
+    );
 
-    const [isEditing, setIsEditing] = useState(false);
+    const courses = useSelector(
+        (state) => state.courses.courses
+    );
 
-    const [name, setName] = useState(user.name);
-    const [bio, setBio] = useState(user.bio);
+    const assignments = useSelector(
+        (state) => state.assignments.assignments
+    );
 
-    const [errors, setErrors] = useState({});
+    const tasks = useSelector(
+        (state) => state.tasks.tasks
+    );
+
+
+    const [isEditing, setIsEditing] =
+        useState(false);
+
+    const [name, setName] =
+        useState(user.name);
+
+    const [bio, setBio] =
+        useState(user.bio);
+
+    const [errors, setErrors] =
+        useState({});
+
+
+    const completedAssignments =
+        assignments.filter(
+            assignment => assignment.completed
+        ).length;
+
+
+    const completedTasks =
+        tasks.filter(
+            task => task.completed
+        ).length;
 
 
     function getInitials(fullName) {
@@ -39,15 +64,19 @@ export default function ProfileScreen({ navigation }) {
             return "?";
         }
 
-        const parts = fullName.trim().split(" ");
+        const parts =
+            fullName.trim().split(" ");
 
-        const initials = parts
-            .map((part) => part.charAt(0).toUpperCase())
-            .slice(0, 2)
-            .join("");
+        const initials =
+            parts
+                .map(
+                    part =>
+                        part.charAt(0).toUpperCase()
+                )
+                .slice(0, 2)
+                .join("");
 
         return initials;
-
     }
 
 
@@ -60,26 +89,30 @@ export default function ProfileScreen({ navigation }) {
         const date = new Date(isoDate);
 
         return date.toLocaleDateString();
-
     }
 
 
     function handleSave() {
 
         if (!name.trim()) {
-            setErrors({ name: "Name can't be empty" });
+
+            setErrors({
+                name: "Name can't be empty"
+            });
+
             return;
         }
 
         setErrors({});
 
-        dispatch(updateProfile({
-            name: name.trim(),
-            bio: bio.trim()
-        }));
+        dispatch(
+            updateProfile({
+                name: name.trim(),
+                bio: bio.trim()
+            })
+        );
 
         setIsEditing(false);
-
     }
 
 
@@ -90,7 +123,6 @@ export default function ProfileScreen({ navigation }) {
         setErrors({});
 
         setIsEditing(false);
-
     }
 
 
@@ -101,10 +133,11 @@ export default function ProfileScreen({ navigation }) {
         navigation.dispatch(
             CommonActions.reset({
                 index: 0,
-                routes: [{ name: 'Login' }]
+                routes: [
+                    { name: 'Login' }
+                ]
             })
         );
-
     }
 
 
@@ -112,16 +145,20 @@ export default function ProfileScreen({ navigation }) {
 
         <View style={globalStyles.container}>
 
-            <View style={styles.avatarCircle}>
-                <Text style={styles.avatarText}>
-                    {getInitials(user.name)}
+            {/* Profile Avatar */}
+
+            <View style={globalStyles.profileAvatarCircle}>
+                <Text style={globalStyles.profileAvatarText}>
+                    {user.name ? getInitials(user.name) : ''}
                 </Text>
             </View>
 
 
             {isEditing ? (
 
-                <View style={styles.editSection}>
+                /* Edit Profile */
+
+                <View style={globalStyles.profileEditSection}>
 
                     <CustomInput
                         placeholder="Full Name"
@@ -130,16 +167,19 @@ export default function ProfileScreen({ navigation }) {
                         error={errors.name}
                     />
 
+
                     <CustomInput
                         placeholder="Short bio"
                         value={bio}
                         onChangeText={setBio}
                     />
 
+
                     <CustomButton
                         title="Save Changes"
                         onPress={handleSave}
                     />
+
 
                     <CustomButton
                         title="Cancel"
@@ -150,38 +190,106 @@ export default function ProfileScreen({ navigation }) {
 
             ) : (
 
-                <View style={styles.infoSection}>
+                /* Profile Information */
 
-                    <Text style={styles.name}>
+                <View style={globalStyles.profileInfoSection}>
+
+                    <Text style={globalStyles.profileName}>
                         {user.name || "Unnamed Student"}
                     </Text>
 
-                    <Text style={styles.email}>
+
+                    <Text style={globalStyles.profileEmail}>
                         {user.email}
                     </Text>
 
+
                     {user.bio ? (
-                        <Text style={styles.bio}>
+
+                        <Text style={globalStyles.profileBio}>
                             {user.bio}
                         </Text>
+
                     ) : null}
+
+
+                    {/* Member Since */}
 
                     <View style={globalStyles.card}>
 
-                        <Text style={styles.statLabel}>
+                        <Text style={globalStyles.statLabel}>
                             Member Since
                         </Text>
 
-                        <Text style={styles.statValue}>
-                            {formatJoinedDate(user.joinedDate)}
+                        <Text style={globalStyles.statValue}>
+                            {formatJoinedDate(
+                                user.joinedDate
+                            )}
                         </Text>
 
                     </View>
 
+
+                    <View style={globalStyles.divider} />
+
+
+                    {/* Study Statistics */}
+
+                    <Text style={globalStyles.sectionTitle}>
+                        Study Statistics
+                    </Text>
+
+
+                    <View style={globalStyles.statsContainer}>
+
+                        <View style={globalStyles.statBox}>
+
+                            <Text style={globalStyles.statNumber}>
+                                {courses.length}
+                            </Text>
+
+                            <Text style={globalStyles.statLabel}>
+                                Courses
+                            </Text>
+
+                        </View>
+
+
+                        <View style={globalStyles.statBox}>
+
+                            <Text style={globalStyles.statNumber}>
+                                {completedAssignments}
+                            </Text>
+
+                            <Text style={globalStyles.statLabel}>
+                                Assignments
+                            </Text>
+
+                        </View>
+
+
+                        <View style={globalStyles.statBox}>
+
+                            <Text style={globalStyles.statNumber}>
+                                {completedTasks}
+                            </Text>
+
+                            <Text style={globalStyles.statLabel}>
+                                Tasks Done
+                            </Text>
+
+                        </View>
+
+                    </View>
+
+
                     <CustomButton
                         title="Edit Profile"
-                        onPress={() => setIsEditing(true)}
+                        onPress={() =>
+                            setIsEditing(true)
+                        }
                     />
+
 
                     <CustomButton
                         title="Log Out"
@@ -193,76 +301,5 @@ export default function ProfileScreen({ navigation }) {
             )}
 
         </View>
-
     );
-
 }
-
-
-const styles = StyleSheet.create({
-
-    avatarCircle: {
-        width: 90,
-        height: 90,
-        borderRadius: 45,
-        backgroundColor: Colors.primary,
-        alignItems: 'center',
-        justifyContent: 'center',
-        alignSelf: 'center',
-        marginBottom: 20
-    },
-
-
-    avatarText: {
-        color: Colors.white,
-        fontSize: 32,
-        fontWeight: 'bold'
-    },
-
-
-    infoSection: {
-        alignItems: 'center'
-    },
-
-
-    editSection: {
-        marginTop: 10
-    },
-
-
-    name: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: Colors.secondary
-    },
-
-
-    email: {
-        fontSize: 15,
-        color: Colors.gray,
-        marginBottom: 10
-    },
-
-
-    bio: {
-        fontSize: 15,
-        color: Colors.text,
-        textAlign: 'center',
-        marginBottom: 15
-    },
-
-
-    statLabel: {
-        fontSize: 13,
-        color: Colors.gray
-    },
-
-
-    statValue: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: Colors.secondary,
-        marginTop: 3
-    }
-
-});

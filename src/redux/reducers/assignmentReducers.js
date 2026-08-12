@@ -17,6 +17,9 @@ export default function assignmentReducer(
     action
 ) {
     switch (action.type) {
+        case 'LOAD_STATE':
+            return action.payload.assignments || initialState;
+            
         case ADD_ASSIGNMENT:
             return {
                 ...state,

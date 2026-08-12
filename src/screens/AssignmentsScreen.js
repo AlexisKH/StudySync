@@ -10,7 +10,6 @@ import {
     Alert,
     Platform
 } from 'react-native';
-
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 import AssignmentCard from '../components/AssignmentCard';
@@ -18,7 +17,6 @@ import { addAssignment } from '../redux/actions/assignmentActions';
 import globalStyles from '../styles/globalStyles';
 
 export default function AssignmentsScreen({ navigation }) {
-
     const assignments = useSelector(
         state => state.assignments.assignments
     );
@@ -28,15 +26,12 @@ export default function AssignmentsScreen({ navigation }) {
     );
 
     const dispatch = useDispatch();
-
     const [modalVisible, setModalVisible] = useState(false);
-
     const [assignmentTitle, setAssignmentTitle] = useState('');
     const [dueDate, setDueDate] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [selectedCourse, setSelectedCourse] = useState(null);
     const [courseModalVisible, setCourseModalVisible] = useState(false);
-
 
     const upcomingAssignments = assignments
         .filter(assignment => !assignment.completed)
@@ -45,7 +40,6 @@ export default function AssignmentsScreen({ navigation }) {
                 new Date(a.dueDate) - new Date(b.dueDate)
         );
 
-
     const completedAssignments = assignments
         .filter(assignment => assignment.completed)
         .sort(
@@ -53,9 +47,7 @@ export default function AssignmentsScreen({ navigation }) {
                 new Date(b.dueDate) - new Date(a.dueDate)
         );
 
-
     const getCourseCode = (courseId) => {
-
         const course = courses.find(
             course => course.id === courseId
         );
@@ -68,12 +60,10 @@ export default function AssignmentsScreen({ navigation }) {
 
     return (
         <View style={globalStyles.container}>
-
             <View style={globalStyles.headerRow}>
                 <Text style={globalStyles.title}>
                     My Assignments
                 </Text>
-
                 <TouchableOpacity
                     style={globalStyles.smallButton}
                     onPress={() => setModalVisible(true)}
@@ -84,26 +74,19 @@ export default function AssignmentsScreen({ navigation }) {
                 </TouchableOpacity>
             </View>
 
+            <View style={globalStyles.divider} />
 
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-            >
-
+            <ScrollView showsVerticalScrollIndicator={false}>
                 <Text style={globalStyles.sectionTitle}>
                     Upcoming
                 </Text>
 
-
                 {upcomingAssignments.length === 0 ? (
-
                     <Text style={globalStyles.emptyText}>
                         No upcoming assignments.
                     </Text>
-
                 ) : (
-
                     upcomingAssignments.map((assignment) => (
-
                         <AssignmentCard
                             key={assignment.id}
                             title={assignment.title}
@@ -131,6 +114,7 @@ export default function AssignmentsScreen({ navigation }) {
 
                 )}
 
+                <View style={globalStyles.divider} />
 
                 <Text style={globalStyles.sectionTitle}>
                     Completed
@@ -361,41 +345,43 @@ export default function AssignmentsScreen({ navigation }) {
                         </Text>
 
 
-                        {courses.length === 0 ? (
+                        {courses.filter(course => !course.archived).length === 0 ? (
 
                             <Text style={globalStyles.emptyText}>
-                                No courses available.
+                                No current courses.
                                 Add a course first.
                             </Text>
 
                         ) : (
 
-                            courses.map((course) => (
+                            courses
+                                .filter(course => !course.archived)
+                                .map((course) => (
 
-                                <TouchableOpacity
-                                    key={course.id}
-                                    style={globalStyles.courseOption}
+                                    <TouchableOpacity
+                                        key={course.id}
+                                        style={globalStyles.courseOption}
 
-                                    onPress={() => {
+                                        onPress={() => {
 
-                                        setSelectedCourse(course);
+                                            setSelectedCourse(course);
 
-                                        setCourseModalVisible(false);
+                                            setCourseModalVisible(false);
 
-                                    }}
-                                >
+                                        }}
+                                    >
 
-                                    <Text style={globalStyles.courseCode}>
-                                        {course.code}
-                                    </Text>
+                                        <Text style={globalStyles.courseCode}>
+                                            {course.code}
+                                        </Text>
 
-                                    <Text style={globalStyles.courseName}>
-                                        {course.courseName}
-                                    </Text>
+                                        <Text style={globalStyles.courseName}>
+                                            {course.courseName}
+                                        </Text>
 
-                                </TouchableOpacity>
+                                    </TouchableOpacity>
 
-                            ))
+                                ))
 
                         )}
 

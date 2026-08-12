@@ -105,10 +105,18 @@ export default function HamburgerMenu({ navigation }) {
                             onPress={() => navigateTo("Study Timer")}
                         >
                             <Text style={styles.menuText}>
-                                ⏱  Study Timer
+                                ⏳  Study Timer
                             </Text>
                         </TouchableOpacity>
 
+                        <TouchableOpacity
+                            style={styles.menuItem}
+                            onPress={() => navigateTo("Tasks")}
+                        >
+                            <Text style={styles.menuText}>
+                                ✅️  Tasks
+                            </Text>
+                        </TouchableOpacity>
 
                         <TouchableOpacity
                             style={styles.menuItem}
@@ -134,7 +142,7 @@ const styles = StyleSheet.create({
 
     menuIcon: {
         fontSize: 30,
-        color: Colors.secondary,
+        color: '#ffffff',
         marginLeft: 15
     },
 

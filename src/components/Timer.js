@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+
+import globalStyles from '../styles/globalStyles';
 
 export default function Timer() {
   const [seconds, setSeconds] = useState(1500);
@@ -23,30 +26,108 @@ export default function Timer() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>Study Timer</Text>
-      <Text style={styles.time}>{format(seconds)}</Text>
-      <View style={styles.row}>
-        <TouchableOpacity
-          style={[styles.button, { backgroundColor: running ? '#e74c3c' : '#4CAF50' }]}
-          onPress={() => setRunning(!running)}>
-          <Text style={styles.buttonText}>{running ? 'Pause' : 'Start'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.button, { backgroundColor: '#888' }]}
-          onPress={() => { setSeconds(1500); setRunning(false); }}>
-          <Text style={styles.buttonText}>Reset</Text>
-        </TouchableOpacity>
+    <View style={globalStyles.container}>
+      <Text style={globalStyles.title}>
+          Study Timer
+      </Text>
+
+      <View style={styles.timerContainer}>
+
+          <Text style={styles.timerText}>
+              {format(seconds)}
+          </Text>
+
+          <Text style={styles.timerStatus}>
+              {running
+                  ? 'Study session in progress'
+                  : 'Ready to study?'
+              }
+          </Text>
       </View>
+
+      <View
+        style={{
+            flexDirection: 'row',
+            gap: 10,
+            width: '100%',
+            marginTop: 15
+        }}
+    >
+        <TouchableOpacity
+            style={[
+                globalStyles.button,
+                styles.timerButton,
+                {
+                    flex: 1,
+                    marginTop: 0,
+                    backgroundColor: running
+                        ? '#e74c3c'
+                        : '#4CAF50'
+                }
+            ]}
+            onPress={() => setRunning(!running)}
+        >
+            <Text style={globalStyles.buttonText}>
+                {running ? 'Pause ' : 'Start '}
+                  <Ionicons
+                      name={
+                          running
+                              ? 'pause-circle-outline'
+                              : 'play-outline'
+                      }
+                      size={18}
+                      color="#FFFFFF"
+                  />
+            </Text>
+        </TouchableOpacity>
+
+
+        <TouchableOpacity
+            style={[
+                globalStyles.button,
+                styles.timerButton,
+                {
+                    flex: 1,
+                    marginTop: 0,
+                    backgroundColor: '#888'
+                }
+            ]}
+            onPress={() => {
+                setSeconds(1500);
+                setRunning(false);
+            }}
+        >
+            <Text style={globalStyles.buttonText}>
+                Reset{' '}
+
+                <Ionicons
+                    name="refresh-outline"
+                    size={18}
+                    color="#FFFFFF"
+                />
+            </Text>
+        </TouchableOpacity>
+    </View>               
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', padding: 20, backgroundColor: 'white', borderRadius: 10, marginBottom: 15 },
-  label: { fontSize: 14, color: '#666', marginBottom: 5 },
-  time: { fontSize: 48, fontWeight: 'bold', color: '#333', marginBottom: 15 },
-  row: { flexDirection: 'row', gap: 10 },
-  button: { paddingVertical: 10, paddingHorizontal: 25, borderRadius: 8 },
-  buttonText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
+    timerContainer: {
+        alignItems: 'center',
+        marginTop: 15
+    },
+
+    timerText: {
+        fontSize: 64,
+        fontWeight: 'bold',
+        color: '#333',
+        marginVertical: 30
+    },
+
+    timerStatus: {
+        fontSize: 16,
+        color: '#666',
+        marginTop: 10
+    },
 });

@@ -15,18 +15,14 @@ import { addCourse } from '../redux/actions/courseActions';
 import globalStyles from '../styles/globalStyles';
 
 export default function CoursesScreen({ navigation }) {
-
     const courses = useSelector(
         state => state.courses.courses
     );
 
     const dispatch = useDispatch();
-
     const [modalVisible, setModalVisible] = useState(false);
-
     const [courseCode, setCourseCode] = useState('');
     const [courseName, setCourseName] = useState('');
-
 
     const currentCourses = courses.filter(
         course => !course.archived
@@ -36,16 +32,12 @@ export default function CoursesScreen({ navigation }) {
         course => course.archived
     );
 
-
     return (
         <View style={globalStyles.container}>
-
             <View style={globalStyles.headerRow}>
-
                 <Text style={globalStyles.title}>
                     My Courses
                 </Text>
-
                 <TouchableOpacity
                     style={globalStyles.smallButton}
                     onPress={() =>
@@ -56,29 +48,21 @@ export default function CoursesScreen({ navigation }) {
                         + Add Course
                     </Text>
                 </TouchableOpacity>
-
             </View>
 
+            <View style={globalStyles.divider} />
 
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-            >
-
+            <ScrollView showsVerticalScrollIndicator={false}>
                 <Text style={globalStyles.sectionTitle}>
                     Current Courses
                 </Text>
 
-
                 {currentCourses.length === 0 ? (
-
                     <Text style={globalStyles.emptyText}>
                         No current courses.
                     </Text>
-
                 ) : (
-
                     currentCourses.map((course) => (
-
                         <CourseCard
                             key={course.id}
                             code={course.code}
@@ -101,6 +85,7 @@ export default function CoursesScreen({ navigation }) {
 
                 )}
 
+                <View style={globalStyles.divider} />
 
                 <Text style={globalStyles.sectionTitle}>
                     Past Courses

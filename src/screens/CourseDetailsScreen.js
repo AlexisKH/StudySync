@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import ProgressBar from '../components/ProgressBar';
-
 import { useSelector, useDispatch } from 'react-redux';
 import {
     View,
@@ -13,13 +11,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import globalStyles from '../styles/globalStyles';
-
 import {
     removeCourse,
     archiveCourse,
     unarchiveCourse,
     updateCourse
 } from '../redux/actions/courseActions';
+import ProgressBar from '../components/ProgressBar';
 
 export default function CourseDetailsScreen({
     route,
@@ -47,8 +45,7 @@ export default function CourseDetailsScreen({
     const courseAssignments = assignments
         .filter(
             assignment =>
-                assignment.courseId === id &&
-                !assignment.completed
+                assignment.courseId === id
         )
         .sort(
             (a, b) =>
@@ -56,6 +53,13 @@ export default function CourseDetailsScreen({
                 new Date(b.dueDate)
         );
 
+    const incompleteAssignments = courseAssignments.filter(
+        assignment => !assignment.completed
+    );
+
+    const completedAssignments = courseAssignments.filter(
+        assignment => assignment.completed
+    );
 
     const handleEdit = () => {
 
@@ -196,26 +200,38 @@ export default function CourseDetailsScreen({
                     </Text>
                 </View>
 
+                <View style={globalStyles.divider} />
 
                 <ProgressBar
-                    completed={assignments.filter(a => a.course === code && a.completed).length}
-                    total={assignments.filter(a => a.course === code).length}
+                    completed={
+                        assignments.filter(
+                            assignment =>
+                                assignment.courseId === id &&
+                                assignment.completed
+                        ).length
+                    }
+                    total={
+                        assignments.filter(
+                            assignment =>
+                                assignment.courseId === id
+                        ).length
+                    }
                 />
 
+                <View style={globalStyles.divider} />
+
                 <Text style={globalStyles.sectionTitle}>
-                    Assignments
+                    Current Assignments
                 </Text>
 
-
-                {courseAssignments.length === 0 ? (
-
+                {incompleteAssignments.length === 0 ? (
                     <Text style={globalStyles.emptyText}>
                         No assignments in progress.
                     </Text>
 
                 ) : (
 
-                    courseAssignments.map((assignment) => (
+                    incompleteAssignments.map((assignment) => (
                         <TouchableOpacity
                             key={assignment.id}
                             style={globalStyles.card}
@@ -244,12 +260,9 @@ export default function CourseDetailsScreen({
                                     ).toLocaleDateString()
                                 }
                             </Text>
-
                         </TouchableOpacity>
-                        )
-                    )
+                    ))
                 )}
-
             </View>
 
 

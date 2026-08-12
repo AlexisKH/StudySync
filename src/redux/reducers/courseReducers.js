@@ -21,6 +21,9 @@ export default function courseReducer(
 ) {
 
     switch (action.type) {
+        case 'LOAD_STATE':
+            return action.payload.courses || initialState;
+            
         case ADD_COURSE:
             return {
                 ...state,

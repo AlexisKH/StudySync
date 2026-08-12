@@ -143,14 +143,10 @@ export default function AssignmentDetailsScreen({
 
     return (
         <View style={globalStyles.container}>
-
             <View style={globalStyles.card}>
-
                 <Text style={globalStyles.title}>
                     {title}
                 </Text>
-
-
                 <Text style={globalStyles.sectionTitle}>
                     Course
                 </Text>
@@ -161,7 +157,8 @@ export default function AssignmentDetailsScreen({
                         : "Unknown Course"
                     }
                 </Text>
-
+                
+                <View style={globalStyles.sectionDivider} />
 
                 <Text style={globalStyles.sectionTitle}>
                     Due Date

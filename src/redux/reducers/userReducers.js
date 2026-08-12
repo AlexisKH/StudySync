@@ -18,6 +18,8 @@ const initialState = {
 export default function userReducer(state = initialState, action) {
 
     switch (action.type) {
+        case 'LOAD_STATE':
+            return action.payload.courses || initialState;
 
         case LOGIN_SUCCESS:
             return {
