@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ProgressBar from '../components/ProgressBar';
+
 import { useSelector, useDispatch } from 'react-redux';
 import {
     View,
@@ -194,6 +196,11 @@ export default function CourseDetailsScreen({
                     </Text>
                 </View>
 
+
+                <ProgressBar
+                    completed={assignments.filter(a => a.course === code && a.completed).length}
+                    total={assignments.filter(a => a.course === code).length}
+                />
 
                 <Text style={globalStyles.sectionTitle}>
                     Assignments
