@@ -6,12 +6,21 @@ import userReducer from './reducers/userReducers';
 import courseReducer from './reducers/courseReducers';
 import taskReducer from './reducers/taskReducers';
 
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
     assignments: assignmentReducer,
     user: userReducer,
     courses: courseReducer,
     tasks: taskReducer
 });
+
+const rootReducer = (state, action) => {
+
+    if (action.type === 'LOAD_STATE') {
+        return action.payload;
+    }
+
+    return appReducer(state, action);
+};
 
 const PERSIST_KEY = 'reduxState';
 
@@ -39,7 +48,6 @@ export const loadState = async () => {
 
 const saveState = async (state) => {
     try {
-
         const stateToSave = {
             assignments: state.assignments,
             courses: state.courses,

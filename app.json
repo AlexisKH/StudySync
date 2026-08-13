@@ -20,13 +20,21 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.alexiskh.StudySync"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "@react-native-community/datetimepicker"
-    ]
+      "@react-native-community/datetimepicker",
+      "@clerk/expo",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3452ca13-505f-4088-a3d0-9f6ff19f51f0"
+      }
+    }
   }
 }

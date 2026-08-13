@@ -1,149 +1,155 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
-import {
-    View,
-    Text,
-    StyleSheet
-} from 'react-native';
+import { View, Text, StyleSheet } from "react-native";
 
-import { useDispatch } from 'react-redux';
+import { useSignUp } from "@clerk/expo";
 
-import CustomInput from '../components/CustomInput';
-import CustomButton from '../components/CustomButton';
+import CustomInput from "../components/CustomInput";
+import CustomButton from "../components/CustomButton";
 
-import globalStyles from '../styles/globalStyles';
-import { Colors } from '../styles/colors';
-
-import { registerSuccess } from '../redux/actions/userActions';
-
+import globalStyles from "../styles/globalStyles";
+import { Colors } from "../styles/colors";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-
 export default function RegisterScreen({ navigation }) {
+  const { signUp, errors, fetchStatus } = useSignUp();
 
-    const dispatch = useDispatch();
+  const [name, setName] = useState("");
 
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+  const [email, setEmail] = useState("");
 
-    const [errors, setErrors] = useState({});
+  const [password, setPassword] = useState("");
 
+  const [confirmPassword, setConfirmPassword] = useState("");
 
-    function validate() {
+  const [formErrors, setFormErrors] = useState({});
 
-        const newErrors = {};
+  function validate() {
+    const newErrors = {};
 
-        if (!name.trim()) {
-            newErrors.name = "Full name is required";
-        }
-
-        if (!email.trim()) {
-            newErrors.email = "Email is required";
-        } else if (!EMAIL_REGEX.test(email.trim())) {
-            newErrors.email = "Please enter a valid email";
-        }
-
-        if (!password) {
-            newErrors.password = "Password is required";
-        } else if (password.length < 6) {
-            newErrors.password = "Password must be at least 6 characters";
-        }
-
-        if (confirmPassword !== password) {
-            newErrors.confirmPassword = "Passwords do not match";
-        }
-
-        setErrors(newErrors);
-
-        return Object.keys(newErrors).length === 0;
-
+    if (!name.trim()) {
+      newErrors.name = "Full name is required";
     }
 
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!EMAIL_REGEX.test(email.trim())) {
+      newErrors.email = "Please enter a valid email";
+    }
 
-    function handleRegister() {
+    if (!password) {
+      newErrors.password = "Password is required";
+    } else if (password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
 
-        if (!validate()) {
-            return;
-        }
+    if (confirmPassword !== password) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
 
-        dispatch(registerSuccess(name.trim(), email.trim()));
+    setFormErrors(newErrors);
 
-        navigation.navigate(
-            "Dashboard",
+    return Object.keys(newErrors).length === 0;
+  }
+
+  async function handleRegister() {
+    if (!validate()) {
+      return;
+    }
+
+    try {
+      const result = await signUp.password({
+        emailAddress: email.trim(),
+        password: password,
+      });
+
+      if (result.error) {
+        setFormErrors({
+          email: result.error.message,
+        });
+
+        return;
+      }
+
+      await signUp.update({
+        firstName: name.trim(),
+      });
+
+      if (signUp.status === "complete") {
+        await signUp.finalize();
+
+        navigation.reset({
+          index: 0,
+          routes: [
             {
-                username: name.trim()
-            }
-        );
+              name: "Dashboard",
+            },
+          ],
+        });
+      } else {
+        setFormErrors({
+          email: "Account could not be completed.",
+        });
+      }
+    } catch (error) {
+      console.log("Clerk registration error:", error);
 
+      setFormErrors({
+        email: "Unable to create account.",
+      });
     }
+  }
 
+  return (
+    <View style={globalStyles.container}>
+      <Text style={styles.title}>Create Account</Text>
 
-    return (
+      <CustomInput
+        placeholder="Full Name"
+        value={name}
+        onChangeText={setName}
+        error={formErrors.name}
+      />
 
-        <View style={globalStyles.container}>
+      <CustomInput
+        placeholder="Email"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        error={formErrors.email || errors?.fields?.emailAddress?.message}
+      />
 
-            <Text style={styles.title}>
-                Create Account
-            </Text>
+      <CustomInput
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        error={formErrors.password || errors?.fields?.password?.message}
+      />
 
+      <CustomInput
+        placeholder="Confirm Password"
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        secureTextEntry
+        error={formErrors.confirmPassword}
+      />
 
-            <CustomInput
-                placeholder="Full Name"
-                value={name}
-                onChangeText={setName}
-                error={errors.name}
-            />
-
-
-            <CustomInput
-                placeholder="Email"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                error={errors.email}
-            />
-
-
-            <CustomInput
-                placeholder="Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                error={errors.password}
-            />
-
-
-            <CustomInput
-                placeholder="Confirm Password"
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry
-                error={errors.confirmPassword}
-            />
-
-
-            <CustomButton
-                title="Register"
-                onPress={handleRegister}
-            />
-
-        </View>
-
-    );
-
+      <CustomButton
+        title={fetchStatus === "fetching" ? "Creating Account..." : "Register"}
+        onPress={handleRegister}
+      />
+    </View>
+  );
 }
 
-
 const styles = StyleSheet.create({
-
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: Colors.secondary,
-        marginBottom: 20
-    }
-
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: Colors.secondary,
+    marginBottom: 20,
+  },
 });

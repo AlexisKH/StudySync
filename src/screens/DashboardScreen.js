@@ -1,141 +1,126 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { useSelector } from 'react-redux';
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { useSelector, useDispatch } from "react-redux";
+import { useUser } from "@clerk/expo";
+import { Ionicons } from "@expo/vector-icons";
 
-import AssignmentCard from '../components/AssignmentCard';
-import globalStyles from '../styles/globalStyles';
-import { Colors } from '../styles/colors';
+import AssignmentCard from "../components/AssignmentCard";
+import globalStyles from "../styles/globalStyles";
+import { Colors } from "../styles/colors";
+import { toggleTask } from "../redux/actions/taskActions";
 
-export default function DashboardScreen({
-    route,
-    navigation
-}) {
+export default function DashboardScreen({ navigation }) {
+  const { user } = useUser();
+  const dispatch = useDispatch();
+  const username = user?.fullName || "Student";
 
-    const username =
-        route.params?.username || "Student";
+  const assignments = useSelector((state) =>
+    Array.isArray(state.assignments?.assignments)
+      ? state.assignments.assignments
+      : [],
+  );
 
+  const courses = useSelector((state) => state.courses.courses);
 
-    const assignments = useSelector(
-        state =>
-            Array.isArray(state.assignments?.assignments)
-                ? state.assignments.assignments
-                : []
-    );
+  const upcomingAssignments = assignments
+    .filter((assignment) => !assignment.completed)
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
+  const displayedAssignments = upcomingAssignments.slice(0, 3);
 
-    const courses = useSelector(
-        state => state.courses.courses
-    );
+  const getCourseCode = (courseId) => {
+    const course = courses.find((course) => course.id === courseId);
 
+    return course ? course.code : "Unknown Course";
+  };
 
-    const upcomingAssignments = assignments
-        .filter(assignment => !assignment.completed)
-        .sort(
-            (a, b) =>
-                new Date(a.dueDate) -
-                new Date(b.dueDate)
-        );
+  const tasks = useSelector((state) =>
+    Array.isArray(state.tasks?.tasks) ? state.tasks.tasks : [],
+  );
 
+  const incompleteTasks = tasks.filter((task) => !task.completed);
 
-    const displayedAssignments =
-        upcomingAssignments.slice(0, 3);
+  const displayedTasks = incompleteTasks.slice(0, 3);
 
+  return (
+    <View style={globalStyles.container}>
+      <Text style={globalStyles.title}>Welcome, {username}</Text>
 
-    const getCourseCode = (courseId) => {
+      <View style={globalStyles.divider} />
 
-        const course = courses.find(
-            course => course.id === courseId
-        );
+      <View style={globalStyles.headerRow}>
+        <Text style={globalStyles.sectionTitle}>Upcoming Assignments</Text>
 
-        return course
-            ? course.code
-            : "Unknown Course";
-    };
+        <TouchableOpacity onPress={() => navigation.navigate("Assignments")}>
+          <Text style={styles.viewAllText}>View All →</Text>
+        </TouchableOpacity>
+      </View>
 
+      {displayedAssignments.length === 0 ? (
+        <Text style={globalStyles.emptyText}>No upcoming assignments.</Text>
+      ) : (
+        displayedAssignments.map((assignment) => (
+          <AssignmentCard
+            key={assignment.id}
+            title={assignment.title}
+            course={getCourseCode(assignment.courseId)}
+            dueDate={assignment.dueDate}
+            completed={assignment.completed}
+            onPress={() =>
+              navigation.navigate("AssignmentDetails", {
+                id: assignment.id,
+                title: assignment.title,
+                courseId: assignment.courseId,
+                dueDate: assignment.dueDate,
+                completed: assignment.completed,
+              })
+            }
+          />
+        ))
+      )}
 
-    return (
-        <View style={globalStyles.container}>
+      <View style={globalStyles.divider} />
 
-            <Text style={globalStyles.title}>
-                Welcome, {username}
-            </Text>
+      <View style={globalStyles.headerRow}>
+        <Text style={globalStyles.sectionTitle}>Tasks</Text>
 
+        <TouchableOpacity onPress={() => navigation.navigate("Tasks")}>
+          <Text style={styles.viewAllText}>View All →</Text>
+        </TouchableOpacity>
+      </View>
 
-            <Text style={globalStyles.sectionTitle}>
-                Upcoming Assignments
-            </Text>
-
-
-            {displayedAssignments.length === 0 ? (
-
-                <Text style={globalStyles.emptyText}>
-                    No upcoming assignments.
-                </Text>
-
-            ) : (
-
-                displayedAssignments.map((assignment) => (
-
-                    <AssignmentCard
-                        key={assignment.id}
-                        title={assignment.title}
-                        course={getCourseCode(
-                            assignment.courseId
-                        )}
-                        dueDate={assignment.dueDate}
-                        completed={assignment.completed}
-
-                        onPress={() =>
-                            navigation.navigate(
-                                "AssignmentDetails",
-                                {
-                                    id: assignment.id,
-                                    title: assignment.title,
-                                    courseId: assignment.courseId,
-                                    dueDate: assignment.dueDate,
-                                    completed: assignment.completed
-                                }
-                            )
-                        }
-                    />
-
-                ))
-
-            )}
-
-
-            <TouchableOpacity
-                style={styles.viewAllButton}
-                onPress={() =>
-                    navigation.navigate("Assignments")
-                }
-            >
-
-                <Text style={styles.viewAllText}>
-                    View All Assignments →
-                </Text>
-
+      {displayedTasks.length === 0 ? (
+        <Text style={globalStyles.emptyText}>No incomplete tasks.</Text>
+      ) : (
+        displayedTasks.map((task) => (
+          <View key={task.id} style={globalStyles.taskItem}>
+            <TouchableOpacity onPress={() => dispatch(toggleTask(task.id))}>
+              <Ionicons name="square-outline" size={24} color="#666" />
             </TouchableOpacity>
 
-
-            <Text style={globalStyles.sectionTitle}>
-                Tasks
-            </Text>
-
-        </View>
-    );
+            <TouchableOpacity
+              style={globalStyles.taskContent}
+              onPress={() => navigation.navigate("Tasks")}
+            >
+              <Text style={globalStyles.taskText}>{task.title}</Text>
+            </TouchableOpacity>
+          </View>
+        ))
+      )}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    viewAllButton: {
-        alignItems: 'center',
-        paddingVertical: 12,
-        marginTop: 5
-    },
+  viewAllButton: {
+    alignItems: "center",
+    paddingVertical: 12,
+    marginTop: 5,
+  },
 
-    viewAllText: {
-        color: Colors.primary,
-        fontSize: 16,
-        fontWeight: 'bold'
-    }
+  viewAllText: {
+    color: Colors.primary,
+    fontSize: 16,
+    fontWeight: "bold",
+  },
 });
